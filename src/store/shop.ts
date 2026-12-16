@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { BodyType, Size } from "@/lib/catalog";
+import { COMMUNES } from "@/lib/delivery";
 
 export const RESERVATION_MS = 15 * 60 * 1000;
 
@@ -20,6 +21,8 @@ export type Customer = {
   name: string;
   phone: string;
   commune: string;
+  /** Ville de destination quand la commune est « Autre ville (expédition) » */
+  city?: string;
   landmark: string;
   mode: "livraison" | "retrait";
 };
@@ -43,7 +46,6 @@ type ShopState = {
   orders: Order[];
   customer: Customer;
   bodyType: BodyType;
-  account: { phone: string } | null;
 
   addToCart: (slug: string, size: Size, uniquePiece?: boolean) => void;
   setQty: (key: string, qty: number) => void;
@@ -54,7 +56,6 @@ type ShopState = {
   setCustomer: (c: Partial<Customer>) => void;
   setBodyType: (b: BodyType) => void;
   addOrder: (o: Order) => void;
-  createAccount: (phone: string) => void;
 };
 
 export const useShop = create<ShopState>()(
@@ -65,7 +66,6 @@ export const useShop = create<ShopState>()(
       orders: [],
       customer: { name: "", phone: "", commune: "Cocody", landmark: "", mode: "livraison" },
       bodyType: "moyenne",
-      account: null,
 
       addToCart: (slug, size, uniquePiece) =>
         set((s) => {
@@ -113,12 +113,21 @@ export const useShop = create<ShopState>()(
       setCustomer: (c) => set((s) => ({ customer: { ...s.customer, ...c } })),
       setBodyType: (bodyType) => set({ bodyType }),
       addOrder: (o) => set((s) => ({ orders: [o, ...s.orders] })),
-      createAccount: (phone) => set({ account: { phone } }),
     }),
     {
       name: "blanca-shop",
       storage: createJSONStorage(() => localStorage),
-      version: 1,
+      version: 2,
+      // v2 : plus de compte client ; anciennes commandes et panier conservés.
+      migrate: (state) => {
+        const { account: _drop, ...rest } = (state ?? {}) as Partial<ShopState> & { account?: unknown };
+        void _drop;
+        // Les anciennes zones (« Intérieur du pays »…) n'existent plus : on revient à Cocody.
+        if (rest.customer && !COMMUNES.some((c) => c.name === rest.customer!.commune)) {
+          rest.customer = { ...rest.customer, commune: "Cocody" };
+        }
+        return rest as ShopState;
+      },
     },
   ),
 );

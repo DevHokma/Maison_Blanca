@@ -11,7 +11,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { CartButton, Logo } from "@/components/ui";
 
 const STATUS: Record<Order["status"], { label: string; cls: string }> = {
-  envoyee: { label: "Nouvelle", cls: "bg-blush text-wine" },
+  envoyee: { label: "Envoyée", cls: "bg-blush text-wine" },
   confirmee: { label: "Confirmée", cls: "bg-surface-high text-terracotta-deep" },
   livree: { label: "Livrée", cls: "bg-whatsapp text-white" },
   annulee: { label: "Annulée", cls: "bg-surface-highest text-muted" },
@@ -21,7 +21,6 @@ export function AccountView() {
   const hydrated = useHydrated();
   const orders = useShop((s) => s.orders);
   const favorites = useShop((s) => s.favorites);
-  const account = useShop((s) => s.account);
   const customer = useShop((s) => s.customer);
   const [tab, setTab] = useState<"commandes" | "favoris">("commandes");
   const favProducts = PRODUCTS.filter((p) => favorites.includes(p.slug));
@@ -46,7 +45,7 @@ export function AccountView() {
             <div className="min-w-0">
               <p className="font-serif text-2xl font-semibold leading-tight">{name}</p>
               <p className="text-sm text-muted">
-                {account ? `+225 ${account.phone}` : "Pas encore de compte : tes achats sont gardés sur ce téléphone."}
+                Pas besoin de compte : tes commandes sont gardées sur ce téléphone.
               </p>
             </div>
           </motion.div>

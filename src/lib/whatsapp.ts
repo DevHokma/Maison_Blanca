@@ -1,8 +1,9 @@
 import type { Order } from "@/store/shop";
 import { fcfa } from "./format";
+import { deliveryPlace } from "./delivery";
+import { MOBILE_MONEY_NUMBER, SHOP_WHATSAPP } from "./shop-info";
 
-/** Numéro WhatsApp de la boutique, au format international sans « + ». */
-export const SHOP_WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2250000000000";
+export { SHOP_WHATSAPP };
 
 export function orderMessage(o: Order) {
   const lines = o.lines
@@ -14,7 +15,7 @@ export function orderMessage(o: Order) {
 
   const where =
     o.customer.mode === "livraison"
-      ? `🚚 Livraison : ${o.customer.commune}${o.customer.landmark ? `, ${o.customer.landmark}` : ""}`
+      ? `🚚 Livraison : ${deliveryPlace(o.customer.commune, o.customer.city)}${o.customer.landmark ? `, ${o.customer.landmark}` : ""}`
       : "🏬 Retrait en boutique";
 
   return [
@@ -31,7 +32,7 @@ export function orderMessage(o: Order) {
     `📞 ${o.customer.phone}`,
     where,
     ``,
-    `Paiement : à la livraison ou Wave / Orange Money.`,
+    `💵 Je paie à la livraison (espèces, Wave ou Orange Money ${MOBILE_MONEY_NUMBER}).`,
   ]
     .filter((l) => l !== null)
     .join("\n");

@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ChevronDown, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
 import { getProduct } from "@/lib/catalog";
-import { COMMUNES } from "@/lib/delivery";
+import { COMMUNES, EXPEDITION, ZONE_GROUPS, deliveryFee, deliveryPlace } from "@/lib/delivery";
+import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
 import { fcfa, isValidPhoneCI } from "@/lib/format";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
 import { newOrderMeta } from "@/lib/order-id";
@@ -49,7 +50,7 @@ export function CartView() {
       })
     : [];
   const subtotal = lines.reduce((a, l) => a + l.product.price * l.item.qty, 0);
-  const fee = customer.mode === "livraison" ? (COMMUNES.find((c) => c.name === customer.commune)?.fee ?? 0) : 0;
+  const fee = customer.mode === "livraison" ? deliveryFee(customer.commune) : 0;
   const total = subtotal + fee;
   const count = lines.reduce((a, l) => a + l.item.qty, 0);
   const soonest = lines
@@ -61,7 +62,10 @@ export function CartView() {
     const e: Record<string, string> = {};
     if (customer.name.trim().length < 2) e.name = "Indique ton nom.";
     if (!isValidPhoneCI(customer.phone)) e.phone = "Numéro à 10 chiffres (ex : 07 00 00 00 00).";
-    if (customer.mode === "livraison" && customer.landmark.trim().length < 3) e.landmark = "Indique ton quartier ou un repère.";
+    const shipping = customer.mode === "livraison" && customer.commune === EXPEDITION;
+    if (shipping && (customer.city ?? "").trim().length < 2) e.city = "Indique ta ville.";
+    if (customer.mode === "livraison" && customer.landmark.trim().length < 3)
+      e.landmark = shipping ? "Indique ton quartier ou la gare de ton choix." : "Indique ton quartier ou un repère.";
     setErrors(e);
     if (Object.keys(e).length) {
       document.getElementById(`f-${Object.keys(e)[0]}`)?.focus();
@@ -132,7 +136,7 @@ export function CartView() {
           <div className="grid grid-cols-2 gap-3">
             {(
               [
-                { id: "livraison", icon: Truck, title: "Livraison", sub: "Abidjan 24h", price: fee ? fcfa(fee) : "" },
+                { id: "livraison", icon: Truck, title: "Livraison", sub: "Abidjan et autres villes", price: fee ? fcfa(fee) : "" },
                 { id: "retrait", icon: Store, title: "Retrait", sub: "En boutique", price: "Gratuit" },
               ] as const
             ).map((m) => {
@@ -203,15 +207,31 @@ export function CartView() {
                         onChange={(e) => setCustomer({ commune: e.target.value })}
                         className="input appearance-none pr-10"
                       >
-                        {COMMUNES.map((c) => (
-                          <option key={c.name} value={c.name}>
-                            {c.name} · {fcfa(c.fee)}
-                          </option>
+                        {(Object.keys(ZONE_GROUPS) as (keyof typeof ZONE_GROUPS)[]).map((g) => (
+                          <optgroup key={g} label={ZONE_GROUPS[g]}>
+                            {COMMUNES.filter((c) => c.group === g).map((c) => (
+                              <option key={c.name} value={c.name}>
+                                {c.name} · {fcfa(c.fee)}
+                              </option>
+                            ))}
+                          </optgroup>
                         ))}
                       </select>
                       <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
                     </div>
                   </Field>
+                  {customer.commune === EXPEDITION && (
+                    <Field id="city" label="Ta ville" error={errors.city}>
+                      <input
+                        id="f-city"
+                        value={customer.city ?? ""}
+                        onChange={(e) => setCustomer({ city: e.target.value })}
+                        placeholder="Ex : Yamoussoukro, Daloa, Bouaké…"
+                        autoComplete="address-level2"
+                        className="input"
+                      />
+                    </Field>
+                  )}
                   <Field id="landmark" label="Quartier / repère" error={errors.landmark}>
                     <input
                       id="f-landmark"
@@ -229,15 +249,16 @@ export function CartView() {
           {/* Totaux */}
           <div className="mt-7 rounded-2xl border border-outline-soft/50 bg-surface-low p-4">
             <Row label={`Sous-total (${count} tenue${count > 1 ? "s" : ""})`} value={<AnimatedPrice value={subtotal} />} />
-            {customer.mode === "livraison" && <Row label={`Livraison (${customer.commune})`} value={<AnimatedPrice value={fee} />} />}
+            {customer.mode === "livraison" && <Row label={`Livraison (${deliveryPlace(customer.commune, customer.city)})`} value={<AnimatedPrice value={fee} />} />}
             <div className="my-3 h-px bg-outline-soft/60" />
             <div className="flex items-baseline justify-between">
               <span className="font-bold">Total à payer</span>
               <AnimatedPrice value={total} className="text-2xl font-bold text-wine" />
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-muted">
-              <ShieldCheck size={14} className="text-wine" /> Paiement à la livraison ou Wave / Orange Money
+            <p className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-muted">
+              <ShieldCheck size={14} className="mt-px shrink-0 text-wine" /> {PAYMENT_TEXT}
             </p>
+            <p className="mt-1.5 pl-5 text-xs text-muted">{POLICY_TEXT}</p>
           </div>
         </div>
       )}

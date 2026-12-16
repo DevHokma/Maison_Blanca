@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
-import { Heart, Home, PlayCircle, ShoppingBag, User } from "lucide-react";
+import { Heart, Home, PlayCircle, ShoppingBag, ReceiptText } from "lucide-react";
 import { useFly, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { fcfa } from "@/lib/format";
@@ -75,7 +75,7 @@ const NAV = [
   { href: "/", label: "Boutique", icon: Home },
   { href: "/live", label: "Live", icon: PlayCircle },
   { href: "/panier", label: "Panier", icon: ShoppingBag },
-  { href: "/compte", label: "Compte", icon: User },
+  { href: "/compte", label: "Commandes", icon: ReceiptText },
 ];
 
 export function BottomNav() {
