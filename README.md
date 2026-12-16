@@ -2,6 +2,8 @@
 
 Boutique mobile (sans installation) pour **BLANCA Collection** : tenues vues en live TikTok, commandées sur WhatsApp.
 
+Documentation : [CADRAGE](docs/CADRAGE.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [ROADMAP](docs/ROADMAP.md) · [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) · maquettes dans `design/stitch/`.
+
 Version rapide : pas de bot WhatsApp ni de paiement en ligne. La cliente parcourt, remplit son panier, et la commande part sur le WhatsApp de la boutique avec un message déjà rédigé (lien `wa.me`).
 
 ## Démarrer

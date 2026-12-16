@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLANCA Collection — Live du jour</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'wine': '#7A1E3A',
+        'terracotta': '#C4552D',
+        'gold': '#C9A45C',
+        'on-gold': '#1E1612',
+        'whatsapp': '#157A3F',
+        'on-whatsapp': '#FFFFFF',
+        'live': '#C41E2E',
+        'on-live': '#FFFFFF',
+        'light-primary': '#5C0325',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7A1E3A',
+        'light-on-primary-container': '#FF8AA4',
+        'light-secondary': '#A33D17',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FC7F53',
+        'light-on-secondary-container': '#6C1E00',
+        'light-tertiary': '#3A2800',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#563D00',
+        'light-on-tertiary-container': '#CEA860',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F6',
+        'light-on-background': '#221A16',
+        'light-surface': '#FFF8F6',
+        'light-surface-dim': '#E7D7D0',
+        'light-surface-bright': '#FFF8F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF1EB',
+        'light-surface-container': '#FBEAE3',
+        'light-surface-container-high': '#F6E5DE',
+        'light-surface-container-highest': '#F0DFD8',
+        'light-on-surface': '#221A16',
+        'light-surface-variant': '#F8DCDF',
+        'light-on-surface-variant': '#554245',
+        'light-outline': '#887175',
+        'light-outline-variant': '#DBC0C4',
+        'light-inverse-surface': '#382E2A',
+        'light-inverse-on-surface': '#FEEDE6',
+        'light-inverse-primary': '#FFB1C0',
+        'dark-primary': '#FFB1C0',
+        'dark-on-primary': '#630929',
+        'dark-primary-container': '#7A1E3A',
+        'dark-on-primary-container': '#FF8AA4',
+        'dark-secondary': '#FFB59D',
+        'dark-on-secondary': '#5D1900',
+        'dark-secondary-container': '#832600',
+        'dark-on-secondary-container': '#FF9B7A',
+        'dark-tertiary': '#E8C176',
+        'dark-on-tertiary': '#412D00',
+        'dark-tertiary-container': '#563D00',
+        'dark-on-tertiary-container': '#CEA860',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#19120E',
+        'dark-on-background': '#F0DFD8',
+        'dark-surface': '#19120E',
+        'dark-surface-dim': '#19120E',
+        'dark-surface-bright': '#413732',
+        'dark-surface-container-lowest': '#140D09',
+        'dark-surface-container-low': '#221A16',
+        'dark-surface-container': '#261E1A',
+        'dark-surface-container-high': '#312824',
+        'dark-surface-container-highest': '#3C332E',
+        'dark-on-surface': '#F0DFD8',
+        'dark-surface-variant': '#554245',
+        'dark-on-surface-variant': '#DBC0C4',
+        'dark-outline': '#A38B8E',
+        'dark-outline-variant': '#554245',
+        'dark-inverse-surface': '#F0DFD8',
+        'dark-inverse-on-surface': '#382E2A',
+        'dark-inverse-primary': '#A03B56',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto relative flex flex-col justify-between overflow-hidden bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Bleed Look Photo -->
+    <img id="live-look-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrAPe7NecZuz60SHCzaDyfvyjHCisOz1AtX8K5iLmpXSK7Z-dDXa5-v6xTXUgBSmT4wPTUbQlP680mUue61XJZGtSesH3dgJCgvjDgAfGCPeer0Mti6RYpgr97LnVXb_qzbedPPWqIPAMWq-qOHSGe6SM75IrUAD0uhahVEojmXlMrjFwTs_KAxcP3Ml5MzKppF26H12qy9JAfgBVmRLhr4RBmKOBPrOV8N1Ecy3SkTtDxi2Q0YpgoM" alt="Robe Maxi Wax Saphir" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-surface-enter">
+    <div class="absolute inset-0 bg-gradient-to-t from-dark-surface via-dark-surface/65 to-dark-surface/55 pointer-events-none"></div>
+
+    <!-- Top Overlay Header -->
+    <header class="relative z-20 px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+      <a href="../accueil/Accueil.html" aria-label="Retour à l&#39;accueil" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface/80 backdrop-blur-md text-dark-on-surface border border-dark-outline-variant/50">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <span data-component-id="badge-live" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 rounded-full bg-live text-on-live px-3 py-1">
+          <span class="w-2 h-2 rounded-full bg-on-live animate-pulse" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase tracking-wider">LIVE · 15 DÉC</span>
+        </span>
+        <span class="inline-flex items-center rounded-full bg-dark-surface/80 backdrop-blur-md text-dark-on-surface px-3 py-1 border border-dark-outline-variant/50">
+          <span id="live-progress" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">3 / 14</span>
+        </span>
+      </div>
+
+      <a href="../panier-livraison/PanierLivraison.html" aria-label="Panier" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface/80 backdrop-blur-md text-dark-on-surface border border-dark-outline-variant/50">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+        <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-primary text-light-on-primary">
+          <span id="live-cart-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">3</span>
+        </span>
+      </a>
+    </header>
+
+    <!-- Middle Area: Right-side Vertical Action Rail & Next/Prev Controls -->
+    <div class="relative z-20 flex-1 flex items-end justify-end px-4 pb-4">
+      <aside aria-label="Actions rapides" class="flex flex-col items-center gap-3.5">
+        <button id="live-fav-btn" type="button" aria-label="Ajouter aux favoris" class="flex flex-col items-center gap-1 text-dark-on-surface">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface/80 backdrop-blur-md border border-dark-outline-variant/50">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">favorite_border</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm px-2 py-0.5 rounded-full bg-dark-surface/80 text-dark-on-surface">Favori</span>
+        </button>
+
+        <a href="#tiktok-video" class="flex flex-col items-center gap-1 text-dark-on-surface">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface/80 backdrop-blur-md border border-dark-outline-variant/50">
+            <span class="material-symbols-outlined text-title-lg text-gold" aria-hidden="true">play_circle</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm px-2 py-0.5 rounded-full bg-dark-surface/80 text-dark-on-surface">TikTok</span>
+        </a>
+
+        <a href="#whatsapp-share" class="flex flex-col items-center gap-1 text-dark-on-surface">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-whatsapp text-on-whatsapp">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">share</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm px-2 py-0.5 rounded-full bg-dark-surface/80 text-dark-on-surface">Partager</span>
+        </a>
+
+        <button id="next-look-btn" type="button" aria-label="Tenue suivante" class="flex flex-col items-center gap-1 text-dark-on-surface">
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface/80 backdrop-blur-md border border-dark-outline-variant/50">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">keyboard_arrow_down</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm px-2 py-0.5 rounded-full bg-dark-surface/80 text-dark-on-surface">Suivant</span>
+        </button>
+      </aside>
+    </div>
+
+    <!-- Bottom Outfit Info + Model Body Switcher + CTA -->
+    <section aria-label="Détails de la tenue du live" class="relative z-20 px-4 pb-6 pt-3 flex flex-col gap-4 bg-gradient-to-t from-dark-surface via-dark-surface/90 to-transparent">
+
+      <!-- Switch Model Body Type -->
+      <div class="flex items-center justify-between gap-2">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">Voir sur :</span>
+        <div class="flex items-center gap-2" id="model-switcher">
+          <button type="button" data-img="../../images/look_robe_soleil.jpg" data-label="Fine" class="model-btn flex items-center gap-1.5 rounded-full bg-dark-surface/85 backdrop-blur-md border border-dark-outline-variant/60 pr-2.5 pl-1 py-1 text-dark-on-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB9Ms3L286Rce3Nh_9qP6N0blAzNiS3ZPsybXv4tUYZ9g9SHYdiGuIaobeFRAPR4gwvCo8qZc5qvix0gqNm2BQ3diqaBkGbn51xODdVkZ3ZS3VLcRNlKZ5WOOron05evsl-qLeFNDaKoJEwPX6JUMnNTFJYZF6Vg9cCeOm286C1dtFNxmCWsmOi3EhSkr9yPrUVSVCC9YMtZgxe2JpVIKYDGeFfgUXwgXvEEWKCapmElP_pVSsCU8W8b8Yy" alt="Fine" class="w-6 h-6 rounded-full object-cover">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Fine</span>
+          </button>
+          <button type="button" data-img="../../images/look_wax_robe.jpg" data-label="Moyenne" aria-pressed="true" class="model-btn flex items-center gap-1.5 rounded-full bg-light-primary text-light-on-primary pr-2.5 pl-1 py-1">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAPe7NecZuz60SHCzaDyfvyjHCisOz1AtX8K5iLmpXSK7Z-dDXa5-v6xTXUgBSmT4wPTUbQlP680mUue61XJZGtSesH3dgJCgvjDgAfGCPeer0Mti6RYpgr97LnVXb_qzbedPPWqIPAMWq-qOHSGe6SM75IrUAD0uhahVEojmXlMrjFwTs_KAxcP3Ml5MzKppF26H12qy9JAfgBVmRLhr4RBmKOBPrOV8N1Ecy3SkTtDxi2Q0YpgoM" alt="Moyenne" class="w-6 h-6 rounded-full object-cover">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Moyenne</span>
+          </button>
+          <button type="button" data-img="../../images/look_combi_bogolan.jpg" data-label="Ronde" class="model-btn flex items-center gap-1.5 rounded-full bg-dark-surface/85 backdrop-blur-md border border-dark-outline-variant/60 pr-2.5 pl-1 py-1 text-dark-on-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDE_4P7bhnI6MizOac0SzqoECDJAr9F6BJYEXZVm6kNaGt48JN_VXgFCjKBykOwBvhon176ctrKboyj29rniNBAh8Qp_nYVTxsSXZ-6tQzNy-lzLVQUZ0Uv44lBzym7SeNtyqGXCtfBSGfwmAAcwj7jGB06DsU-Kowphv2ymJm8wSLiNv-mgJEzok-2B2SnCqRXH47oEOyO0hIvBRIKAGh4eL_PaSJxtUXzmbM50rFsQav1nZWfbSN_ATulQdI" alt="Ronde" class="w-6 h-6 rounded-full object-cover">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm">Ronde</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Code, Serif Name, Price, Stock -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center rounded-full bg-gold text-on-gold px-2.5 py-0.5">
+            <span id="live-code" data-design-text-token="mono-sm" class="font-mono text-mono-sm">CODE R12</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-body text-label-md text-dark-secondary">Plus que 2 · Tailles M à 3XL</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <a href="../fiche-produit/FicheProduit.html" id="live-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">Robe Maxi Wax Saphir</a>
+          <span id="live-price" data-design-text-token="title-lg" class="font-body text-title-lg text-gold tabular-nums shrink-0">14 000 FCFA</span>
+        </div>
+      </div>
+
+      <!-- Primary Add to Cart & Details -->
+      <div class="grid grid-cols-[1fr_auto] gap-2.5 items-center">
+        <button id="live-add-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary px-6 py-3.5 transition-transform duration-state-change active:scale-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Ajouter au panier</span>
+        </button>
+        <a href="../fiche-produit/FicheProduit.html" aria-label="Voir la fiche produit" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-dark-surface/75 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">open_in_full</span>
+        </a>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script data-stitch-original-script="ac32e9acd0e8185e===../../images/look_wax_robe.jpg|||1186c31bcdb492cf===../../images/look_combi_bogolan.jpg|||cbffd682308801bd===../../images/look_ensemble_tiedye.jpg">
+    (function () {
+      const photo = document.getElementById('live-look-photo');
+      const modelBtns = document.querySelectorAll('.model-btn');
+      const addBtn = document.getElementById('live-add-btn');
+      const cartCount = document.getElementById('live-cart-count');
+      const nextBtn = document.getElementById('next-look-btn');
+      const progress = document.getElementById('live-progress');
+      const liveCode = document.getElementById('live-code');
+      const liveTitle = document.getElementById('live-title');
+      const livePrice = document.getElementById('live-price');
+
+      const looks = [
+        { code: 'CODE R12', title: 'Robe Maxi Wax Saphir', price: '14 000 FCFA', img: 'https://lh3.googleusercontent.com/aida/ALJJyrAPe7NecZuz60SHCzaDyfvyjHCisOz1AtX8K5iLmpXSK7Z-dDXa5-v6xTXUgBSmT4wPTUbQlP680mUue61XJZGtSesH3dgJCgvjDgAfGCPeer0Mti6RYpgr97LnVXb_qzbedPPWqIPAMWq-qOHSGe6SM75IrUAD0uhahVEojmXlMrjFwTs_KAxcP3Ml5MzKppF26H12qy9JAfgBVmRLhr4RBmKOBPrOV8N1Ecy3SkTtDxi2Q0YpgoM', idx: '3 / 14' },
+        { code: 'CODE R13', title: 'Combinaison Bogolan Terre', price: '15 000 FCFA', img: 'https://lh3.googleusercontent.com/aida/ALJJyrDE_4P7bhnI6MizOac0SzqoECDJAr9F6BJYEXZVm6kNaGt48JN_VXgFCjKBykOwBvhon176ctrKboyj29rniNBAh8Qp_nYVTxsSXZ-6tQzNy-lzLVQUZ0Uv44lBzym7SeNtyqGXCtfBSGfwmAAcwj7jGB06DsU-Kowphv2ymJm8wSLiNv-mgJEzok-2B2SnCqRXH47oEOyO0hIvBRIKAGh4eL_PaSJxtUXzmbM50rFsQav1nZWfbSN_ATulQdI', idx: '4 / 14' },
+        { code: 'CODE R14', title: 'Ensemble Tie-Dye Indigo', price: '14 000 FCFA', img: 'https://lh3.googleusercontent.com/aida/ALJJyrBxVYh9CU6eUxIWIANYkSa159BPp1aQpu0f_F8qnCfck1KDMYSBZuG3uqpc2dwCxUqCAPJg3_dljAgPfOJl3Qr2ZHiuSclgIgd4cGBQieOgQAyG3gBle3zXko-qUBvsFLKTaMxLp-2kTZy3JEWNV6fHvJzWbRM8zDbwfG9A1f9mqCNCKwDM4nRl_y08vqvVmyo8VcOTUt4Qo74JsUIEWeU_qcu-DJdWmTED7HvrR9YtEw8X4ZWtqJybBq5xOQqfzw', idx: '5 / 14' }
+      ];
+      let current = 0;
+
+      modelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modelBtns.forEach((b) => {
+            b.setAttribute('aria-pressed', 'false');
+            b.classList.remove('bg-light-primary', 'text-light-on-primary');
+            b.classList.add('bg-dark-surface/70', 'text-dark-on-surface', 'border', 'border-dark-outline-variant/60');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.add('bg-light-primary', 'text-light-on-primary');
+          btn.classList.remove('bg-dark-surface/70', 'text-dark-on-surface', 'border', 'border-dark-outline-variant/60');
+          photo.src = btn.dataset.img;
+        });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        current = (current + 1) % looks.length;
+        const item = looks[current];
+        photo.src = item.img;
+        liveCode.textContent = item.code;
+        liveTitle.textContent = item.title;
+        livePrice.textContent = item.price;
+        progress.textContent = item.idx;
+      });
+
+      addBtn.addEventListener('click', () => {
+        cartCount.textContent = String(Number(cartCount.textContent) + 1);
+        addBtn.querySelector('span[data-design-text-token]').textContent = 'Ajouté au panier';
+        setTimeout(() => {
+          addBtn.querySelector('span[data-design-text-token]').textContent = 'Ajouter au panier';
+        }, 1200);
+      });
+    })();
+  </script>
+
+
+</body></html>
