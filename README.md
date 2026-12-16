@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BLANCA Collection : boutique web
 
-## Getting Started
+Boutique mobile (sans installation) pour **BLANCA Collection** : tenues vues en live TikTok, commandées sur WhatsApp.
 
-First, run the development server:
+Version rapide : pas de bot WhatsApp ni de paiement en ligne. La cliente parcourt, remplit son panier, et la commande part sur le WhatsApp de la boutique avec un message déjà rédigé (lien `wa.me`).
+
+## Démarrer
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # puis mettre le vrai numéro WhatsApp
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Pour tester sur un téléphone du même réseau Wi-Fi : `npm run dev -- -H 0.0.0.0`, puis ouvrir `http://<IP-du-PC>:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js 16 (App Router, Cache Components), React 19.3, TypeScript
+- Tailwind CSS v4 : tokens du design system Stitch dans `src/app/globals.css`
+- Motion (ex-Framer Motion) pour les animations, `<ViewTransition>` de React pour la transition carte → fiche produit
+- Zustand (persisté dans le téléphone) pour le panier, les favoris et l'historique des commandes
 
-## Learn More
+## Écrans (client)
 
-To learn more about Next.js, take a look at the following resources:
+| Route | Écran |
+|---|---|
+| `/` | Accueil : Live du jour, recherche par code live, catégories, grille |
+| `/live` | Défilement vertical des tenues du live (façon TikTok) |
+| `/produit/[slug]` | Fiche : morphologies, vidéo TikTok, tailles, autres motifs |
+| `/panier` | Panier, réservation des pièces uniques (15 min), livraison, envoi WhatsApp |
+| `/confirmation` | Confirmation + création de compte facultative |
+| `/compte` | Commandes et favoris |
+| `/guide-des-tailles` | Mesures S à 4XL |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Animations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Écran d'ouverture (logo lettre par lettre), parallaxe et effet Ken Burns sur le hero, cartes en cascade, transition partagée carte → fiche, changement de morphologie en fondu avec flou, cœur avec éclats, tenue qui « vole » vers le panier, compteurs animés, compte à rebours de réservation, confettis à la confirmation, retour haptique sur Android.
+Tout respecte le réglage « réduire les animations » du téléphone.
 
-## Deploy on Vercel
+## Où brancher la suite
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/lib/catalog.ts` : catalogue de démonstration, à remplacer par Supabase (Studio vendeuse).
+- `src/components/PrintArt.tsx` : visuel de remplacement ; affiche automatiquement `product.images[morphologie]` dès que les photos IA existent.
+- `src/app/panier/CartView.tsx` : `TODO Supabase`, enregistrer la commande côté serveur avant l'envoi WhatsApp.
+- `src/app/confirmation/ConfirmationView.tsx` : `TODO Supabase Auth`, vraie création de compte.
+- `src/lib/delivery.ts` : communes et frais de livraison, à confirmer avec la cliente.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Prochaines étapes
+
+1. Studio vendeuse (`/studio`) : ajout de tenues, mannequins IA, mode Live, commandes.
+2. Supabase : base, stockage des images, authentification.
+3. Banc d'essai des IA d'essayage virtuel sur de vraies tenues.
+4. PWA (catalogue consultable hors connexion).

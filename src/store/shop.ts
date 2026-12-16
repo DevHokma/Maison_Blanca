@@ -1,0 +1,142 @@
+"use client";
+
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import type { BodyType, Size } from "@/lib/catalog";
+
+export const RESERVATION_MS = 15 * 60 * 1000;
+
+export type CartItem = {
+  key: string; // slug|size
+  slug: string;
+  size: Size;
+  qty: number;
+  addedAt: number;
+  /** Pour les pièces uniques : heure de fin de réservation */
+  reservedUntil?: number;
+};
+
+export type Customer = {
+  name: string;
+  phone: string;
+  commune: string;
+  landmark: string;
+  mode: "livraison" | "retrait";
+};
+
+export type OrderLine = { slug: string; name: string; size: Size; qty: number; price: number; liveCode: string };
+
+export type Order = {
+  id: string;
+  createdAt: number;
+  lines: OrderLine[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  customer: Customer;
+  status: "envoyee" | "confirmee" | "livree" | "annulee";
+};
+
+type ShopState = {
+  cart: CartItem[];
+  favorites: string[];
+  orders: Order[];
+  customer: Customer;
+  bodyType: BodyType;
+  account: { phone: string } | null;
+
+  addToCart: (slug: string, size: Size, uniquePiece?: boolean) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
+  purgeExpired: (now: number) => void;
+  clearCart: () => void;
+  toggleFavorite: (slug: string) => void;
+  setCustomer: (c: Partial<Customer>) => void;
+  setBodyType: (b: BodyType) => void;
+  addOrder: (o: Order) => void;
+  createAccount: (phone: string) => void;
+};
+
+export const useShop = create<ShopState>()(
+  persist(
+    (set) => ({
+      cart: [],
+      favorites: [],
+      orders: [],
+      customer: { name: "", phone: "", commune: "Cocody", landmark: "", mode: "livraison" },
+      bodyType: "moyenne",
+      account: null,
+
+      addToCart: (slug, size, uniquePiece) =>
+        set((s) => {
+          const key = `${slug}|${size}`;
+          const now = Date.now();
+          const existing = s.cart.find((i) => i.key === key);
+          if (existing) {
+            if (uniquePiece) return s;
+            return {
+              cart: s.cart.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i)),
+            };
+          }
+          return {
+            cart: [
+              ...s.cart,
+              {
+                key,
+                slug,
+                size,
+                qty: 1,
+                addedAt: now,
+                reservedUntil: uniquePiece ? now + RESERVATION_MS : undefined,
+              },
+            ],
+          };
+        }),
+      setQty: (key, qty) =>
+        set((s) => ({
+          cart: s.cart
+            .map((i) => (i.key === key ? { ...i, qty: Math.max(0, Math.min(qty, 9)) } : i))
+            .filter((i) => i.qty > 0),
+        })),
+      remove: (key) => set((s) => ({ cart: s.cart.filter((i) => i.key !== key) })),
+      purgeExpired: (now) =>
+        set((s) => ({
+          cart: s.cart.filter((i) => !i.reservedUntil || i.reservedUntil > now),
+        })),
+      clearCart: () => set({ cart: [] }),
+      toggleFavorite: (slug) =>
+        set((s) => ({
+          favorites: s.favorites.includes(slug)
+            ? s.favorites.filter((f) => f !== slug)
+            : [...s.favorites, slug],
+        })),
+      setCustomer: (c) => set((s) => ({ customer: { ...s.customer, ...c } })),
+      setBodyType: (bodyType) => set({ bodyType }),
+      addOrder: (o) => set((s) => ({ orders: [o, ...s.orders] })),
+      createAccount: (phone) => set({ account: { phone } }),
+    }),
+    {
+      name: "blanca-shop",
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+    },
+  ),
+);
+
+/** Petit bus d'évènements pour l'animation « la tenue vole vers le panier ». */
+type FlyState = {
+  flights: { id: number; from: DOMRect; palette: [string, string, string] }[];
+  launch: (from: DOMRect, palette: [string, string, string]) => void;
+  land: (id: number) => void;
+  bump: number;
+};
+
+let flightId = 0;
+export const useFly = create<FlyState>()((set) => ({
+  flights: [],
+  bump: 0,
+  launch: (from, palette) =>
+    set((s) => ({ flights: [...s.flights, { id: ++flightId, from, palette }] })),
+  land: (id) =>
+    set((s) => ({ flights: s.flights.filter((f) => f.id !== id), bump: s.bump + 1 })),
+}));

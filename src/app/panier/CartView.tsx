@@ -1,0 +1,400 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, ChevronDown, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
+import { getProduct } from "@/lib/catalog";
+import { COMMUNES } from "@/lib/delivery";
+import { fcfa, isValidPhoneCI } from "@/lib/format";
+import { orderMessage, whatsappLink } from "@/lib/whatsapp";
+import { newOrderMeta } from "@/lib/order-id";
+import { type CartItem, type Order, useShop } from "@/store/shop";
+import { useHydrated } from "@/lib/use-hydrated";
+import { PrintArt } from "@/components/PrintArt";
+import { AnimatedPrice } from "@/components/ui";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+
+export function CartView() {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const cart = useShop((s) => s.cart);
+  const customer = useShop((s) => s.customer);
+  const setCustomer = useShop((s) => s.setCustomer);
+  const setQty = useShop((s) => s.setQty);
+  const remove = useShop((s) => s.remove);
+  const purge = useShop((s) => s.purgeExpired);
+  const addOrder = useShop((s) => s.addOrder);
+  const clearCart = useShop((s) => s.clearCart);
+  const [now, setNow] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Horloge pour les réservations de pièces uniques
+  useEffect(() => {
+    const tick = () => {
+      const t = Date.now();
+      setNow(t);
+      purge(t);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [purge]);
+
+  const lines = hydrated
+    ? cart.flatMap((i) => {
+        const p = getProduct(i.slug);
+        return p ? [{ item: i, product: p }] : [];
+      })
+    : [];
+  const subtotal = lines.reduce((a, l) => a + l.product.price * l.item.qty, 0);
+  const fee = customer.mode === "livraison" ? (COMMUNES.find((c) => c.name === customer.commune)?.fee ?? 0) : 0;
+  const total = subtotal + fee;
+  const count = lines.reduce((a, l) => a + l.item.qty, 0);
+  const soonest = lines
+    .map((l) => l.item.reservedUntil)
+    .filter((t): t is number => !!t)
+    .sort((a, b) => a - b)[0];
+
+  function submit() {
+    const e: Record<string, string> = {};
+    if (customer.name.trim().length < 2) e.name = "Indique ton nom.";
+    if (!isValidPhoneCI(customer.phone)) e.phone = "Numéro à 10 chiffres (ex : 07 00 00 00 00).";
+    if (customer.mode === "livraison" && customer.landmark.trim().length < 3) e.landmark = "Indique ton quartier ou un repère.";
+    setErrors(e);
+    if (Object.keys(e).length) {
+      document.getElementById(`f-${Object.keys(e)[0]}`)?.focus();
+      return;
+    }
+    const order: Order = {
+      ...newOrderMeta(),
+      lines: lines.map(({ item, product }) => ({
+        slug: product.slug,
+        name: product.name,
+        size: item.size,
+        qty: item.qty,
+        price: product.price,
+        liveCode: product.liveCode,
+      })),
+      subtotal,
+      deliveryFee: fee,
+      total,
+      customer,
+      status: "envoyee",
+    };
+    addOrder(order);
+    // TODO Supabase : enregistrer la commande côté serveur avant l'envoi WhatsApp.
+    window.open(whatsappLink(orderMessage(order)), "_blank");
+    clearCart();
+    router.push("/confirmation");
+  }
+
+  return (
+    <main className="pb-40">
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-outline-soft/30 bg-ivory/85 px-4 py-3 backdrop-blur-xl">
+        <Link href="/" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+          <ArrowLeft size={20} />
+        </Link>
+        <h1 className="font-serif text-2xl font-semibold">Panier &amp; livraison</h1>
+      </header>
+
+      {hydrated && lines.length === 0 ? (
+        <EmptyCart />
+      ) : (
+        <div className="px-4">
+          {/* Réservation */}
+          <AnimatePresence>
+            {soonest && now > 0 && <ReservationPill until={soonest} now={now} />}
+          </AnimatePresence>
+
+          {/* Articles */}
+          <ul className="mt-4 space-y-3">
+            <AnimatePresence initial={false}>
+              {lines.map(({ item, product }) => (
+                <CartLine
+                  key={item.key}
+                  item={item}
+                  name={product.name}
+                  price={product.price}
+                  liveCode={product.liveCode}
+                  unique={!!product.uniquePiece}
+                  art={<PrintArt product={product} />}
+                  onQty={(q) => setQty(item.key, q)}
+                  onRemove={() => remove(item.key)}
+                />
+              ))}
+            </AnimatePresence>
+          </ul>
+
+          {/* Mode de réception */}
+          <h2 className="mb-3 mt-7 font-bold">Mode de réception</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                { id: "livraison", icon: Truck, title: "Livraison", sub: "Abidjan 24h", price: fee ? fcfa(fee) : "" },
+                { id: "retrait", icon: Store, title: "Retrait", sub: "En boutique", price: "Gratuit" },
+              ] as const
+            ).map((m) => {
+              const active = customer.mode === m.id;
+              return (
+                <motion.button
+                  key={m.id}
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setCustomer({ mode: m.id })}
+                  className={`relative rounded-2xl border-2 p-3 text-left transition-colors ${
+                    active ? "border-wine bg-blush" : "border-outline-soft/60 bg-white"
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <m.icon size={20} className={active ? "text-wine" : "text-muted"} />
+                    <span className="tabular text-[11px] font-bold text-muted">{customer.mode === "livraison" || m.id === "retrait" ? m.price : ""}</span>
+                  </div>
+                  <p className="mt-2 font-bold">{m.title}</p>
+                  <p className="text-xs text-muted">{m.sub}</p>
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Coordonnées */}
+          <h2 className="mb-3 mt-7 font-bold">Tes coordonnées</h2>
+          <div className="space-y-4">
+            <Field id="name" label="Nom complet" error={errors.name}>
+              <input
+                id="f-name"
+                value={customer.name}
+                onChange={(e) => setCustomer({ name: e.target.value })}
+                autoComplete="name"
+                placeholder="Ex : Awa Touré"
+                className="input"
+              />
+            </Field>
+            <Field id="phone" label="Téléphone WhatsApp" error={errors.phone}>
+              <div className="flex">
+                <span className="grid place-items-center rounded-l-xl border border-r-0 border-outline-soft bg-surface-low px-3 text-sm font-semibold text-muted">
+                  +225
+                </span>
+                <input
+                  id="f-phone"
+                  value={customer.phone}
+                  onChange={(e) => setCustomer({ phone: e.target.value })}
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  placeholder="07 00 00 00 00"
+                  className="input rounded-l-none"
+                />
+              </div>
+            </Field>
+            <AnimatePresence initial={false}>
+              {customer.mode === "livraison" && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="space-y-4 overflow-hidden"
+                >
+                  <Field id="commune" label="Commune">
+                    <div className="relative">
+                      <select
+                        id="f-commune"
+                        value={customer.commune}
+                        onChange={(e) => setCustomer({ commune: e.target.value })}
+                        className="input appearance-none pr-10"
+                      >
+                        {COMMUNES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name} · {fcfa(c.fee)}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
+                    </div>
+                  </Field>
+                  <Field id="landmark" label="Quartier / repère" error={errors.landmark}>
+                    <input
+                      id="f-landmark"
+                      value={customer.landmark}
+                      onChange={(e) => setCustomer({ landmark: e.target.value })}
+                      placeholder="Ex : Angré 8e tranche, près de la pharmacie"
+                      className="input"
+                    />
+                  </Field>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Totaux */}
+          <div className="mt-7 rounded-2xl border border-outline-soft/50 bg-surface-low p-4">
+            <Row label={`Sous-total (${count} tenue${count > 1 ? "s" : ""})`} value={<AnimatedPrice value={subtotal} />} />
+            {customer.mode === "livraison" && <Row label={`Livraison (${customer.commune})`} value={<AnimatedPrice value={fee} />} />}
+            <div className="my-3 h-px bg-outline-soft/60" />
+            <div className="flex items-baseline justify-between">
+              <span className="font-bold">Total à payer</span>
+              <AnimatedPrice value={total} className="text-2xl font-bold text-wine" />
+            </div>
+            <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <ShieldCheck size={14} className="text-wine" /> Paiement à la livraison ou Wave / Orange Money
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Bouton d'envoi */}
+      {hydrated && lines.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-gradient-to-t from-ivory via-ivory/95 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-6">
+          <motion.button
+            type="button"
+            onClick={submit}
+            whileTap={{ scale: 0.97 }}
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp py-4 text-[15px] font-bold text-white shadow-lg shadow-whatsapp/30"
+          >
+            <WhatsAppIcon /> Envoyer ma commande sur WhatsApp
+          </motion.button>
+        </div>
+      )}
+
+      <style>{`.input{width:100%;border-radius:.75rem;border:1px solid var(--color-outline-soft);background:#fff;padding:.85rem 1rem;font-size:16px;outline:none;transition:border-color .15s}.input:focus{border-color:var(--color-wine);box-shadow:0 0 0 3px rgb(122 30 58 / .12)}`}</style>
+    </main>
+  );
+}
+
+function CartLine({
+  item,
+  name,
+  price,
+  liveCode,
+  unique,
+  art,
+  onQty,
+  onRemove,
+}: {
+  item: CartItem;
+  name: string;
+  price: number;
+  liveCode: string;
+  unique: boolean;
+  art: React.ReactNode;
+  onQty: (q: number) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -120, transition: { duration: 0.25 } }}
+      className="relative"
+    >
+      {/* Glisser vers la gauche pour supprimer */}
+      <div className="absolute inset-0 flex items-center justify-end rounded-2xl bg-live pr-5 text-white">
+        <Trash2 size={20} />
+      </div>
+      <motion.div
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={{ left: 0.5, right: 0 }}
+        onDragEnd={(_, i) => i.offset.x < -90 && onRemove()}
+        className="relative flex gap-3 rounded-2xl border border-outline-soft/50 bg-white p-3"
+      >
+        <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-surface">{art}</div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-serif text-[15px] font-semibold leading-tight">{name}</h3>
+            <button onClick={onRemove} aria-label={`Retirer ${name}`} className="-mr-1 -mt-1 p-1 text-muted">
+              <Trash2 size={17} />
+            </button>
+          </div>
+          <p className="mt-0.5 text-xs text-muted">
+            Taille {item.size} · Code {liveCode}
+            {unique && " · Pièce unique"}
+          </p>
+          <div className="mt-auto flex items-center justify-between">
+            <span className="tabular font-bold text-wine">{fcfa(price * item.qty)}</span>
+            {unique ? (
+              <span className="font-mono text-xs font-semibold text-muted">Qté 1</span>
+            ) : (
+              <div className="flex items-center gap-1 rounded-full border border-outline-soft">
+                <button onClick={() => onQty(item.qty - 1)} aria-label="Diminuer" className="grid h-8 w-8 place-items-center">
+                  <Minus size={14} />
+                </button>
+                <motion.span key={item.qty} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="tabular w-4 text-center text-sm font-bold">
+                  {item.qty}
+                </motion.span>
+                <button onClick={() => onQty(item.qty + 1)} aria-label="Augmenter" className="grid h-8 w-8 place-items-center">
+                  <Plus size={14} />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.li>
+  );
+}
+
+function ReservationPill({ until, now }: { until: number; now: number }) {
+  const left = Math.max(0, until - now);
+  const m = Math.floor(left / 60000);
+  const s = Math.floor((left % 60000) / 1000);
+  const urgent = left < 2 * 60 * 1000;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      className={`mt-4 flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-colors ${
+        urgent ? "bg-live text-white" : "bg-blush text-wine-deep"
+      }`}
+    >
+      <Timer size={16} className={urgent ? "animate-live-pulse" : ""} />
+      Pièce unique réservée pour toi
+      <span className="tabular ml-auto font-mono">
+        {String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}
+      </span>
+    </motion.div>
+  );
+}
+
+function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <motion.div animate={error ? { x: [0, -6, 6, -3, 3, 0] } : { x: 0 }} transition={{ duration: 0.35 }}>
+      <label htmlFor={`f-${id}`} className="mb-1.5 block text-[13px] font-semibold">
+        {label}
+      </label>
+      {children}
+      {error && <p className="mt-1 text-xs font-semibold text-live">{error}</p>}
+    </motion.div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between py-1 text-sm text-muted">
+      <span>{label}</span>
+      <span className="font-semibold text-espresso">{value}</span>
+    </div>
+  );
+}
+
+function EmptyCart() {
+  return (
+    <div className="px-8 py-24 text-center">
+      <motion.div
+        initial={{ scale: 0.6, opacity: 0, rotate: -8 }}
+        animate={{ scale: 1, opacity: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 18 }}
+        className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-blush text-3xl"
+      >
+        👗
+      </motion.div>
+      <h2 className="mt-5 font-serif text-2xl font-semibold">Ton panier est vide</h2>
+      <p className="mt-2 text-sm text-muted">Découvre les tenues du live et ajoute tes coups de cœur.</p>
+      <Link href="/live" className="mt-6 inline-block rounded-full bg-wine-deep px-6 py-3.5 font-bold text-white">
+        Voir le Live du jour
+      </Link>
+    </div>
+  );
+}
