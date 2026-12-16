@@ -10,9 +10,15 @@ Une boutique web mobile, ouverte depuis un lien WhatsApp ou TikTok, **sans insta
 1. La cliente parcourt les tenues (surtout celles du live du jour).
 2. Elle choisit morphologie, taille, ajoute au panier.
 3. Elle envoie sa commande **sur le WhatsApp de la boutique** (message pré-rédigé via `wa.me`).
-4. Elle peut créer un compte **si elle veut** pour garder une trace ; sinon elle achète et part.
+4. **Pas de compte client** (décision du 16/12/2026, pour aller vite). Elle suit sa commande avec un **lien de suivi personnel** reçu dans le message WhatsApp (`/suivi/<code secret>`), et retrouve ses commandes sur son téléphone.
 
-Pas de bot WhatsApp ni de paiement en ligne dans cette version. Paiement : à la livraison ou Wave / Orange Money directement avec la vendeuse.
+Pas de bot WhatsApp ni de paiement en ligne dans cette version.
+
+## Règles de la boutique (données par la vendeuse, 16/12/2026)
+- **WhatsApp Business** et **Wave / Orange Money** : 07 79 67 68 70 (`src/lib/shop-info.ts`).
+- **Paiement à la livraison** (espèces, Wave ou Orange Money). La cliente vérifie la tenue à la livraison avant de payer : **une fois payée, ni retour ni remboursement**.
+- **Livraison** : 1 000 F dans les communes d'Abidjan ; 2 000 F autour d'Abidjan (Bingerville, Grand-Bassam, Azito, Songon ; Anyama à confirmer) ; **expédition** vers les autres villes 2 000 F.
+- Prototype cliquable validé par la vendeuse le 16/12/2026.
 
 Accueil automatique WhatsApp Business (côté vendeuse) : « Bonjour 👋 Découvre et commande les tenues du live ici : [lien] ».
 
@@ -22,7 +28,7 @@ Accueil automatique WhatsApp Business (côté vendeuse) : « Bonjour 👋 Décou
 - Live du jour : défilement vertical plein écran façon TikTok.
 - Fiche produit : la tenue sur **4 morphologies** (fine, moyenne, ronde, grande taille) générées par IA, **lien vers la vraie vidéo TikTok** (preuve que l'article existe), tailles, autres motifs, partage à une amie.
 - Panier : **réservation 15 min des pièces uniques**, livraison par commune ou retrait, envoi WhatsApp.
-- Compte facultatif : historique des commandes, favoris (rattachés par numéro de téléphone).
+- Sans compte : « Mes commandes » et favoris gardés sur le téléphone ; page de suivi par lien secret (statut mis à jour par la vendeuse).
 
 ### Studio (vendeuse) : à construire
 - Ajouter une tenue : photo (sur buste, à plat, ou image extraite de sa vidéo) → choix de mannequins IA pré-créés → **génération IA de l'essayage** → valider / régénérer → prix, stock par taille, code live, catégorie, **lien TikTok**, pièce unique.
@@ -35,10 +41,11 @@ Accueil automatique WhatsApp Business (côté vendeuse) : « Bonjour 👋 Décou
 Bot WhatsApp (API Cloud), paiement en ligne (CinetPay / PayDunya / Wave), application installable des stores. Prévu en version 2.
 
 ## Points à valider avec la cliente
-- Numéro WhatsApp de réception des commandes.
-- Communes livrées et frais (`src/lib/delivery.ts` : valeurs provisoires).
+- Anyama : 1 000 F ou 2 000 F ?
+- Expédition hors Abidjan : payée à la réception ou par Wave avant l'envoi ? Quel transporteur ?
+- « Retrait en boutique » : a-t-elle un point de retrait ? Sinon retirer l'option.
 - Grille de tailles réelle (`/guide-des-tailles` : valeurs provisoires).
-- Logo HD.
+- Logo : en cours (prompt Recraft / Ideogram fourni).
 
 ## Risque principal
 La qualité de l'**IA d'essayage** sur des tenues africaines amples (wax, boubous, drapés). À valider sur 5 vraies tenues avant de le promettre.

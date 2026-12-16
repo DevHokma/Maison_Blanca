@@ -1,7 +1,10 @@
 # Feuille de route
 
 ## ✅ Phase 0 : Boutique client (fait)
-Accueil, Live du jour, fiche produit, panier + envoi WhatsApp, confirmation, compte local, guide des tailles, animations. Données de démonstration.
+Accueil, Live du jour, fiche produit, panier + envoi WhatsApp, confirmation, mes commandes (local), guide des tailles, animations. Données de démonstration.
+
+## ✅ Phase 0 bis : infos vendeuse (fait, branche `feat/infos-vendeuse`)
+Numéro WhatsApp, zones et frais de livraison, paiement à la livraison, pas de retour/remboursement, suppression du compte client. Prototype validé par la vendeuse.
 
 ## Phase 1 : Finitions boutique
 - [ ] Corriger les petits défauts visuels relevés en test mobile réel.
@@ -12,11 +15,15 @@ Accueil, Live du jour, fiche produit, panier + envoi WhatsApp, confirmation, com
 - [ ] Alerte « Préviens-moi au réassort ».
 
 ## Phase 2 : Supabase
-- [ ] Schéma + RLS (voir `ARCHITECTURE.md`), migrations versionnées.
-- [ ] Remplacer `catalog.ts` par des lectures Supabase (avec cache Next.js).
-- [ ] Enregistrer les commandes côté serveur (Server Action) avant l'envoi WhatsApp.
+- [x] Schéma + RLS : `supabase/migrations/20261216000000_init.sql` (à exécuter dans le SQL Editor).
+- [ ] Clients Supabase (`@supabase/ssr`) : navigateur (publishable), serveur (secret, `server-only`).
+- [ ] Script d'import des 8 tenues de démo de `catalog.ts` dans la base (seed).
+- [ ] Remplacer `catalog.ts` par des lectures Supabase (avec cache Next.js, même types).
+- [ ] Server Action `placeOrder` → `place_order()` avant l'envoi WhatsApp ; gérer « rupture ».
+- [ ] Page `/suivi/[token]` : statut, étapes animées, récapitulatif, bouton WhatsApp. Lien ajouté au message.
+- [ ] Retrouver une commande : numéro + 4 derniers chiffres du téléphone.
 - [ ] Réservations des pièces uniques côté serveur (expiration 15 min).
-- [ ] Auth cliente facultative (téléphone + mot de passe), rattachement des commandes par téléphone.
+- ~~Auth cliente~~ : abandonnée (16/12/2026).
 
 ## Phase 3 : Studio vendeuse (`/studio`)
 Maquettes : `design/stitch/studio_nouvelle_tenue`, `design/stitch/studio_tableau_de_bord`.
