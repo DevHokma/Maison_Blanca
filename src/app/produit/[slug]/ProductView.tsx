@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { ViewTransition, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ExternalLink, Play, Ruler, Share2, ShoppingBag } from "lucide-react";
-import { BODY_TYPES, type Size, complementary, getProduct, stockLabel } from "@/lib/catalog";
+import { BODY_TYPES, type Size, stockLabel } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { fcfa } from "@/lib/format";
 import { useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -17,6 +18,7 @@ import { CartButton, HeartButton, Reveal } from "@/components/ui";
 import { ProductCard } from "@/components/ProductCard";
 
 export function ProductView({ slug }: { slug: string }) {
+  const { getProduct, complementary } = useCatalog();
   const product = getProduct(slug)!;
   const router = useRouter();
   const hydrated = useHydrated();

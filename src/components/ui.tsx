@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
-import { Heart, Home, PlayCircle, ShoppingBag, User } from "lucide-react";
+import { Heart, Home, PlayCircle, ShoppingBag, ReceiptText } from "lucide-react";
 import { useFly, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { fcfa } from "@/lib/format";
@@ -75,12 +75,12 @@ const NAV = [
   { href: "/", label: "Boutique", icon: Home },
   { href: "/live", label: "Live", icon: PlayCircle },
   { href: "/panier", label: "Panier", icon: ShoppingBag },
-  { href: "/compte", label: "Compte", icon: User },
+  { href: "/compte", label: "Commandes", icon: ReceiptText },
 ];
 
 export function BottomNav() {
   const path = usePathname();
-  const hidden = path.startsWith("/live") || path.startsWith("/produit") || path.startsWith("/panier") || path.startsWith("/confirmation");
+  const hidden = path.startsWith("/live") || path.startsWith("/produit") || path.startsWith("/panier") || path.startsWith("/confirmation") || path.startsWith("/suivi/");
   if (hidden) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-4 pb-[max(env(safe-area-inset-bottom),12px)]">

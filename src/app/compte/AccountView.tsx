@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { PRODUCTS } from "@/lib/catalog";
+import { ChevronRight, Search } from "lucide-react";
+import { refreshOrderStatuses } from "@/lib/order-actions";
+import { useCatalog } from "@/components/CatalogProvider";
 import { fcfa } from "@/lib/format";
 import { type Order, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -11,19 +13,39 @@ import { ProductCard } from "@/components/ProductCard";
 import { CartButton, Logo } from "@/components/ui";
 
 const STATUS: Record<Order["status"], { label: string; cls: string }> = {
-  envoyee: { label: "Nouvelle", cls: "bg-blush text-wine" },
+  envoyee: { label: "Envoyée", cls: "bg-blush text-wine" },
   confirmee: { label: "Confirmée", cls: "bg-surface-high text-terracotta-deep" },
+  en_route: { label: "En route", cls: "bg-gold text-espresso" },
   livree: { label: "Livrée", cls: "bg-whatsapp text-white" },
   annulee: { label: "Annulée", cls: "bg-surface-highest text-muted" },
 };
 
 export function AccountView() {
   const hydrated = useHydrated();
+  const { products: PRODUCTS } = useCatalog();
   const orders = useShop((s) => s.orders);
   const favorites = useShop((s) => s.favorites);
-  const account = useShop((s) => s.account);
   const customer = useShop((s) => s.customer);
   const [tab, setTab] = useState<"commandes" | "favoris">("commandes");
+  const setOrderStatuses = useShop((s) => s.setOrderStatuses);
+  const tokensKey = orders
+    .map((o) => o.trackingToken)
+    .filter(Boolean)
+    .join(",");
+
+  // Statuts à jour depuis la base (la vendeuse les fait avancer).
+  useEffect(() => {
+    if (!tokensKey) return;
+    let cancelled = false;
+    refreshOrderStatuses(tokensKey.split(","))
+      .then((statuses) => {
+        if (!cancelled) setOrderStatuses(statuses);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [tokensKey, setOrderStatuses]);
   const favProducts = PRODUCTS.filter((p) => favorites.includes(p.slug));
   const name = customer.name || "Bienvenue";
   const initials = (customer.name || "B").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -46,7 +68,7 @@ export function AccountView() {
             <div className="min-w-0">
               <p className="font-serif text-2xl font-semibold leading-tight">{name}</p>
               <p className="text-sm text-muted">
-                {account ? `+225 ${account.phone}` : "Pas encore de compte : tes achats sont gardés sur ce téléphone."}
+                Pas besoin de compte : tes commandes sont gardées sur ce téléphone.
               </p>
             </div>
           </motion.div>
@@ -89,7 +111,7 @@ export function AccountView() {
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
-                    className="rounded-2xl border border-outline-soft/50 bg-white p-4"
+                    className="relative rounded-2xl border border-outline-soft/50 bg-white p-4"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-sm font-semibold">#{o.id}</span>
@@ -100,8 +122,24 @@ export function AccountView() {
                       <span>{new Date(o.createdAt).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}</span>
                       <span className="tabular text-sm font-bold text-wine">{fcfa(o.total)}</span>
                     </div>
+                    {o.trackingToken && (
+                      <Link
+                        href={`/suivi/${o.trackingToken}`}
+                        className="mt-3 flex items-center justify-between border-t border-outline-soft/50 pt-3 text-[13px] font-bold text-wine after:absolute after:inset-0"
+                      >
+                        Suivre ma commande <ChevronRight size={16} />
+                      </Link>
+                    )}
                   </motion.li>
                 ))}
+                <li>
+                  <Link
+                    href="/suivi"
+                    className="flex items-center justify-center gap-2 rounded-full border border-outline-soft py-3 text-[13px] font-bold text-espresso"
+                  >
+                    <Search size={16} /> Retrouver une commande
+                  </Link>
+                </li>
               </motion.ul>
             ) : (
               <motion.div

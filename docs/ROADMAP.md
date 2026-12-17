@@ -1,7 +1,10 @@
 # Feuille de route
 
 ## ✅ Phase 0 : Boutique client (fait)
-Accueil, Live du jour, fiche produit, panier + envoi WhatsApp, confirmation, compte local, guide des tailles, animations. Données de démonstration.
+Accueil, Live du jour, fiche produit, panier + envoi WhatsApp, confirmation, mes commandes (local), guide des tailles, animations. Données de démonstration.
+
+## ✅ Phase 0 bis : infos vendeuse (fait, branche `feat/infos-vendeuse`)
+Numéro WhatsApp, zones et frais de livraison, paiement à la livraison, pas de retour/remboursement, suppression du compte client. Prototype validé par la vendeuse.
 
 ## Phase 1 : Finitions boutique
 - [ ] Corriger les petits défauts visuels relevés en test mobile réel.
@@ -12,11 +15,19 @@ Accueil, Live du jour, fiche produit, panier + envoi WhatsApp, confirmation, com
 - [ ] Alerte « Préviens-moi au réassort ».
 
 ## Phase 2 : Supabase
-- [ ] Schéma + RLS (voir `ARCHITECTURE.md`), migrations versionnées.
-- [ ] Remplacer `catalog.ts` par des lectures Supabase (avec cache Next.js).
-- [ ] Enregistrer les commandes côté serveur (Server Action) avant l'envoi WhatsApp.
+- [x] Schéma + RLS : `supabase/migrations/20261216000000_init.sql` (à exécuter dans le SQL Editor).
+- [x] Clients Supabase (`src/lib/supabase/`) : navigateur (publishable), serveur public (lecture du catalogue), admin (secret, `server-only`).
+- [x] Seed des 8 tenues de démo + live en cours + prochain live : `npx tsx scripts/seed.ts` (données dans `scripts/seed-data.ts`).
+- [x] Catalogue lu depuis Supabase (`src/lib/catalog-server.ts`, `"use cache"` + `cacheTag("catalog")`), transmis aux composants par `useCatalog()`. Mêmes types.
+- [x] Server Action `placeOrder` (`src/lib/order-actions.ts`) → `place_order()` avant l'envoi WhatsApp ; message clair en cas de rupture ; `updateTag("catalog")` après la commande.
+- [x] Page `/suivi/[token]` : statut, étapes animées, récapitulatif, bouton WhatsApp. Lien ajouté au message et dans « Mes commandes » (statuts rafraîchis).
+- [x] Retrouver une commande (`/suivi`) : numéro + 4 derniers chiffres du téléphone.
+- [ ] Zones de livraison lues depuis `delivery_zones` (aujourd'hui : liste fixe `delivery.ts`, frais revérifiés en base).
+- [ ] « Autres motifs » (`variants`) : pas encore de colonne en base, la section est masquée.
+- [ ] Limiter les essais sur « Retrouver ma commande » (aujourd'hui : délai fixe de 0,7 s).
+- [ ] Invalider le cache (`updateTag("catalog")`) depuis les actions du Studio.
 - [ ] Réservations des pièces uniques côté serveur (expiration 15 min).
-- [ ] Auth cliente facultative (téléphone + mot de passe), rattachement des commandes par téléphone.
+- ~~Auth cliente~~ : abandonnée (16/12/2026).
 
 ## Phase 3 : Studio vendeuse (`/studio`)
 Maquettes : `design/stitch/studio_nouvelle_tenue`, `design/stitch/studio_tableau_de_bord`.

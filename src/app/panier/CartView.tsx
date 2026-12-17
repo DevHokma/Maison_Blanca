@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ChevronDown, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
-import { getProduct } from "@/lib/catalog";
-import { COMMUNES } from "@/lib/delivery";
-import { fcfa, isValidPhoneCI } from "@/lib/format";
+import { AlertCircle, ArrowLeft, ChevronDown, Loader2, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
+import { useCatalog } from "@/components/CatalogProvider";
+import { COMMUNES, EXPEDITION, ZONE_GROUPS, deliveryFee, deliveryPlace } from "@/lib/delivery";
+import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
+import { fcfa, isValidPhoneCI, nowMs } from "@/lib/format";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
-import { newOrderMeta } from "@/lib/order-id";
+import { placeOrder } from "@/lib/order-actions";
 import { type CartItem, type Order, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { PrintArt } from "@/components/PrintArt";
@@ -19,6 +20,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 export function CartView() {
   const router = useRouter();
   const hydrated = useHydrated();
+  const { getProduct } = useCatalog();
   const cart = useShop((s) => s.cart);
   const customer = useShop((s) => s.customer);
   const setCustomer = useShop((s) => s.setCustomer);
@@ -29,6 +31,8 @@ export function CartView() {
   const clearCart = useShop((s) => s.clearCart);
   const [now, setNow] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sending, setSending] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
 
   // Horloge pour les réservations de pièces uniques
   useEffect(() => {
@@ -49,7 +53,7 @@ export function CartView() {
       })
     : [];
   const subtotal = lines.reduce((a, l) => a + l.product.price * l.item.qty, 0);
-  const fee = customer.mode === "livraison" ? (COMMUNES.find((c) => c.name === customer.commune)?.fee ?? 0) : 0;
+  const fee = customer.mode === "livraison" ? deliveryFee(customer.commune) : 0;
   const total = subtotal + fee;
   const count = lines.reduce((a, l) => a + l.item.qty, 0);
   const soonest = lines
@@ -57,35 +61,73 @@ export function CartView() {
     .filter((t): t is number => !!t)
     .sort((a, b) => a - b)[0];
 
-  function submit() {
+  async function submit() {
+    if (sending) return;
+    setOrderError(null);
     const e: Record<string, string> = {};
     if (customer.name.trim().length < 2) e.name = "Indique ton nom.";
     if (!isValidPhoneCI(customer.phone)) e.phone = "Numéro à 10 chiffres (ex : 07 00 00 00 00).";
-    if (customer.mode === "livraison" && customer.landmark.trim().length < 3) e.landmark = "Indique ton quartier ou un repère.";
+    const shipping = customer.mode === "livraison" && customer.commune === EXPEDITION;
+    if (shipping && (customer.city ?? "").trim().length < 2) e.city = "Indique ta ville.";
+    if (customer.mode === "livraison" && customer.landmark.trim().length < 3)
+      e.landmark = shipping ? "Indique ton quartier ou la gare de ton choix." : "Indique ton quartier ou un repère.";
     setErrors(e);
     if (Object.keys(e).length) {
       document.getElementById(`f-${Object.keys(e)[0]}`)?.focus();
       return;
     }
+
+    // On ouvre l'onglet WhatsApp tout de suite (dans le clic), sinon le navigateur bloque
+    // la fenêtre ouverte après l'attente du serveur.
+    const win = window.open("", "_blank");
+    win?.document.write(
+      '<p style="font-family:sans-serif;text-align:center;margin-top:40vh;color:#5c0325">Envoi de ta commande à BLANCA…</p>',
+    );
+    setSending(true);
+    let result: Awaited<ReturnType<typeof placeOrder>>;
+    try {
+      result = await placeOrder({
+        customer,
+        lines: lines.map(({ item }) => ({ slug: item.slug, size: item.size, qty: item.qty })),
+      });
+    } catch {
+      result = { ok: false, reason: "erreur", message: "Pas de connexion. Vérifie ton internet puis réessaie." };
+    }
+    setSending(false);
+
+    if (!result.ok) {
+      win?.close();
+      setOrderError(result.message);
+      return;
+    }
+
     const order: Order = {
-      ...newOrderMeta(),
-      lines: lines.map(({ item, product }) => ({
-        slug: product.slug,
-        name: product.name,
-        size: item.size,
-        qty: item.qty,
-        price: product.price,
-        liveCode: product.liveCode,
-      })),
-      subtotal,
-      deliveryFee: fee,
-      total,
+      id: result.code,
+      trackingToken: result.trackingToken,
+      createdAt: nowMs(),
+      lines: result.lines.length
+        ? result.lines
+        : lines.map(({ item, product }) => ({
+            slug: product.slug,
+            name: product.name,
+            size: item.size,
+            qty: item.qty,
+            price: product.price,
+            liveCode: product.liveCode,
+          })),
+      subtotal: result.subtotal,
+      deliveryFee: result.deliveryFee,
+      total: result.total,
       customer,
       status: "envoyee",
     };
     addOrder(order);
-    // TODO Supabase : enregistrer la commande côté serveur avant l'envoi WhatsApp.
-    window.open(whatsappLink(orderMessage(order)), "_blank");
+    const link = whatsappLink(orderMessage(order));
+    if (win) {
+      win.opener = null;
+      win.location.href = link;
+    }
+    else window.open(link, "_blank");
     clearCart();
     router.push("/confirmation");
   }
@@ -132,7 +174,7 @@ export function CartView() {
           <div className="grid grid-cols-2 gap-3">
             {(
               [
-                { id: "livraison", icon: Truck, title: "Livraison", sub: "Abidjan 24h", price: fee ? fcfa(fee) : "" },
+                { id: "livraison", icon: Truck, title: "Livraison", sub: "Abidjan et autres villes", price: fee ? fcfa(fee) : "" },
                 { id: "retrait", icon: Store, title: "Retrait", sub: "En boutique", price: "Gratuit" },
               ] as const
             ).map((m) => {
@@ -203,15 +245,31 @@ export function CartView() {
                         onChange={(e) => setCustomer({ commune: e.target.value })}
                         className="input appearance-none pr-10"
                       >
-                        {COMMUNES.map((c) => (
-                          <option key={c.name} value={c.name}>
-                            {c.name} · {fcfa(c.fee)}
-                          </option>
+                        {(Object.keys(ZONE_GROUPS) as (keyof typeof ZONE_GROUPS)[]).map((g) => (
+                          <optgroup key={g} label={ZONE_GROUPS[g]}>
+                            {COMMUNES.filter((c) => c.group === g).map((c) => (
+                              <option key={c.name} value={c.name}>
+                                {c.name} · {fcfa(c.fee)}
+                              </option>
+                            ))}
+                          </optgroup>
                         ))}
                       </select>
                       <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
                     </div>
                   </Field>
+                  {customer.commune === EXPEDITION && (
+                    <Field id="city" label="Ta ville" error={errors.city}>
+                      <input
+                        id="f-city"
+                        value={customer.city ?? ""}
+                        onChange={(e) => setCustomer({ city: e.target.value })}
+                        placeholder="Ex : Yamoussoukro, Daloa, Bouaké…"
+                        autoComplete="address-level2"
+                        className="input"
+                      />
+                    </Field>
+                  )}
                   <Field id="landmark" label="Quartier / repère" error={errors.landmark}>
                     <input
                       id="f-landmark"
@@ -229,15 +287,16 @@ export function CartView() {
           {/* Totaux */}
           <div className="mt-7 rounded-2xl border border-outline-soft/50 bg-surface-low p-4">
             <Row label={`Sous-total (${count} tenue${count > 1 ? "s" : ""})`} value={<AnimatedPrice value={subtotal} />} />
-            {customer.mode === "livraison" && <Row label={`Livraison (${customer.commune})`} value={<AnimatedPrice value={fee} />} />}
+            {customer.mode === "livraison" && <Row label={`Livraison (${deliveryPlace(customer.commune, customer.city)})`} value={<AnimatedPrice value={fee} />} />}
             <div className="my-3 h-px bg-outline-soft/60" />
             <div className="flex items-baseline justify-between">
               <span className="font-bold">Total à payer</span>
               <AnimatedPrice value={total} className="text-2xl font-bold text-wine" />
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-muted">
-              <ShieldCheck size={14} className="text-wine" /> Paiement à la livraison ou Wave / Orange Money
+            <p className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-muted">
+              <ShieldCheck size={14} className="mt-px shrink-0 text-wine" /> {PAYMENT_TEXT}
             </p>
+            <p className="mt-1.5 pl-5 text-xs text-muted">{POLICY_TEXT}</p>
           </div>
         </div>
       )}
@@ -245,13 +304,36 @@ export function CartView() {
       {/* Bouton d'envoi */}
       {hydrated && lines.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-gradient-to-t from-ivory via-ivory/95 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-6">
+          <AnimatePresence>
+            {orderError && (
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                className="mb-3 flex items-start gap-2 rounded-2xl bg-live px-4 py-3 text-[13px] font-semibold text-white shadow-lg"
+              >
+                <AlertCircle size={18} className="mt-px shrink-0" /> {orderError}
+              </motion.p>
+            )}
+          </AnimatePresence>
           <motion.button
             type="button"
             onClick={submit}
+            disabled={sending}
+            aria-busy={sending}
             whileTap={{ scale: 0.97 }}
-            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp py-4 text-[15px] font-bold text-white shadow-lg shadow-whatsapp/30"
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp py-4 text-[15px] font-bold text-white shadow-lg shadow-whatsapp/30 disabled:opacity-80"
           >
-            <WhatsAppIcon /> Envoyer ma commande sur WhatsApp
+            {sending ? (
+              <>
+                <Loader2 size={20} className="animate-spin" /> Envoi en cours…
+              </>
+            ) : (
+              <>
+                <WhatsAppIcon /> Envoyer ma commande sur WhatsApp
+              </>
+            )}
           </motion.button>
         </div>
       )}
