@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ChevronDown, PlayCircle, Share2, ShoppingBag } from "lucide-react";
-import { BODY_TYPES, LIVE, type BodyType, type Product, type Size, liveProducts, sizeRange, stockLabel } from "@/lib/catalog";
+import { BODY_TYPES, type BodyType, type Product, type Size, sizeRange, stockLabel } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { fcfa } from "@/lib/format";
 import { PrintArt } from "@/components/PrintArt";
 import { CartButton, HeartButton, LiveBadge, haptic } from "@/components/ui";
@@ -13,6 +14,7 @@ import { useAddToCart } from "@/lib/use-add-to-cart";
 import { shareProductLink } from "@/lib/whatsapp";
 
 export function LiveFeed() {
+  const { live: LIVE, liveProducts } = useCatalog();
   const items = liveProducts();
   const [index, setIndex] = useState(0);
   const [sheetFor, setSheetFor] = useState<Product | null>(null);
@@ -47,6 +49,20 @@ export function LiveFeed() {
     if (!root) return;
     root.scrollBy({ top: root.clientHeight, behavior: "smooth" });
   };
+
+  if (items.length === 0) {
+    return (
+      <main className="fixed inset-0 mx-auto grid max-w-md place-items-center bg-espresso-deep px-8 text-center text-white">
+        <div>
+          <h1 className="font-serif text-2xl font-semibold">Pas de live en ce moment</h1>
+          <p className="mt-2 text-sm text-white/75">Prochain live : {LIVE.nextLive}. En attendant, toutes les tenues sont dans la boutique.</p>
+          <Link href="/" className="mt-6 inline-block rounded-full bg-wine px-6 py-3.5 font-bold">
+            Voir la boutique
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="fixed inset-0 mx-auto max-w-md bg-espresso-deep text-white">

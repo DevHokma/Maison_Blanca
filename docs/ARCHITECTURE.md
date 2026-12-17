@@ -57,7 +57,20 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 3. Ouverture de `wa.me/<numéro boutique>?text=<message>` (`src/lib/whatsapp.ts`), message qui contient le **lien de suivi** `<site>/suivi/<tracking_token>`.
 4. Page confirmation ; la commande apparaît dans le Studio ; la vendeuse fait avancer le statut (Confirmée → En route → Livrée), visible sur la page de suivi.
 
-## Points de branchement déjà prévus dans le code
-- `src/lib/catalog.ts` → remplacer par des requêtes Supabase (garder les mêmes types).
-- `PrintArt` affiche `product.images[bodyType]` dès qu'une photo existe.
-- `TODO Supabase` dans `panier/CartView.tsx` et `confirmation/ConfirmationView.tsx`.
+## Où vit quoi (Phase 2)
+| Fichier | Rôle |
+|---|---|
+| `src/lib/supabase/client.ts` | Client navigateur (clé publishable) : pour le Studio |
+| `src/lib/supabase/public.ts` | Client serveur sans cookies (clé publishable) : lecture du catalogue en cache |
+| `src/lib/supabase/admin.ts` | Client serveur **clé secrète**, `server-only` : commandes |
+| `src/lib/catalog.ts` | Types et helpers purs (`Product`, `stockLabel`…) |
+| `src/lib/catalog-server.ts` | `getCatalog()` : produits publiés + live, `"use cache"`, tag `catalog` |
+| `src/components/CatalogProvider.tsx` | Le layout lit `getCatalog()` et le passe aux composants client (`useCatalog()`) |
+| `src/lib/orders-server.ts` | Lecture par `tracking_token`, recherche numéro + 4 chiffres, statuts |
+| `src/lib/order-actions.ts` | Server Actions : `placeOrder`, `findOrder`, `refreshOrderStatuses` |
+| `src/app/suivi/` | `/suivi` (retrouver ma commande) et `/suivi/[token]` (suivi, sans cache) |
+| `scripts/seed.ts` | Import des tenues de démo (`npx tsx scripts/seed.ts`) |
+
+- Le panier ouvre l'onglet WhatsApp **dans le clic** puis y charge le lien après la réponse du serveur (sinon le navigateur bloque la fenêtre). En cas d'erreur l'onglet est refermé.
+- La page de suivi ne renvoie ni téléphone ni adresse complète, n'est pas indexée et n'envoie pas le lien secret en `Referer`.
+- `PrintArt` affiche `product.images[bodyType]` dès qu'une photo validée existe dans `product_images`.

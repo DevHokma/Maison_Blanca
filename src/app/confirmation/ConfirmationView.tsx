@@ -135,10 +135,21 @@ export function ConfirmationView() {
           <li>
             <b className="text-espresso">3.</b> {POLICY_TEXT}
           </li>
+          {order.trackingToken && (
+            <li>
+              <b className="text-espresso">4.</b> Le lien de suivi est dans ton message WhatsApp : garde-le pour voir où en est ta commande.
+            </li>
+          )}
         </ol>
-        <Link href="/compte" className="mt-5 block rounded-full bg-wine-deep py-3.5 text-center font-bold text-white">
-          Voir mes commandes
-        </Link>
+        {order.trackingToken ? (
+          <Link href={`/suivi/${order.trackingToken}`} className="mt-5 block rounded-full bg-wine-deep py-3.5 text-center font-bold text-white">
+            Suivre ma commande
+          </Link>
+        ) : (
+          <Link href="/compte" className="mt-5 block rounded-full bg-wine-deep py-3.5 text-center font-bold text-white">
+            Voir mes commandes
+          </Link>
+        )}
         <Link href="/" className="mt-3 block text-center text-sm font-semibold text-muted underline underline-offset-4">
           Continuer mes achats
         </Link>

@@ -17,3 +17,8 @@ export function isValidPhoneCI(input: string) {
   const digits = input.replace(/\D/g, "").replace(/^225/, "");
   return digits.length === 10;
 }
+
+/** Heure actuelle en ms. À appeler dans un gestionnaire d'évènement, jamais pendant le rendu. */
+export function nowMs() {
+  return Date.now();
+}

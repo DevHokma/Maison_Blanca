@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Bell, Play, QrCode, Search } from "lucide-react";
-import { CATEGORIES, LIVE, PRODUCTS, findByLiveCode, liveProducts } from "@/lib/catalog";
+import { CATEGORIES } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { PrintArt } from "@/components/PrintArt";
 import { CartButton, LiveBadge, Logo, Reveal } from "@/components/ui";
@@ -14,6 +15,7 @@ type Filter = (typeof CATEGORIES)[number]["id"];
 
 export function HomeView() {
   const router = useRouter();
+  const { products: PRODUCTS, live: LIVE, findByLiveCode, liveProducts } = useCatalog();
   const [filter, setFilter] = useState<Filter>("tout");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
@@ -23,6 +25,7 @@ export function HomeView() {
   const heroScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.18]);
   const live = liveProducts();
   const heroProduct = live[0] ?? PRODUCTS[0];
+  if (!heroProduct) return <EmptyShop />;
 
   const products = PRODUCTS.filter((p) =>
     filter === "tout" ? true : filter === "nouveautes" ? p.isNew : p.category === filter,
@@ -220,6 +223,18 @@ export function HomeView() {
           <p className="py-16 text-center text-sm text-muted">Aucune tenue dans cette catégorie pour le moment.</p>
         )}
       </section>
+    </main>
+  );
+}
+
+function EmptyShop() {
+  return (
+    <main className="grid min-h-dvh place-items-center px-8 text-center">
+      <div>
+        <Logo />
+        <h1 className="mt-6 font-serif text-2xl font-semibold">Les nouvelles tenues arrivent</h1>
+        <p className="mt-2 text-sm text-muted">Reviens pendant le prochain live sur TikTok.</p>
+      </div>
     </main>
   );
 }

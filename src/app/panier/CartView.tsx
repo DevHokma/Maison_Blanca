@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ChevronDown, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
-import { getProduct } from "@/lib/catalog";
+import { AlertCircle, ArrowLeft, ChevronDown, Loader2, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
+import { useCatalog } from "@/components/CatalogProvider";
 import { COMMUNES, EXPEDITION, ZONE_GROUPS, deliveryFee, deliveryPlace } from "@/lib/delivery";
 import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
-import { fcfa, isValidPhoneCI } from "@/lib/format";
+import { fcfa, isValidPhoneCI, nowMs } from "@/lib/format";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
-import { newOrderMeta } from "@/lib/order-id";
+import { placeOrder } from "@/lib/order-actions";
 import { type CartItem, type Order, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { PrintArt } from "@/components/PrintArt";
@@ -20,6 +20,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 export function CartView() {
   const router = useRouter();
   const hydrated = useHydrated();
+  const { getProduct } = useCatalog();
   const cart = useShop((s) => s.cart);
   const customer = useShop((s) => s.customer);
   const setCustomer = useShop((s) => s.setCustomer);
@@ -30,6 +31,8 @@ export function CartView() {
   const clearCart = useShop((s) => s.clearCart);
   const [now, setNow] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sending, setSending] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
 
   // Horloge pour les réservations de pièces uniques
   useEffect(() => {
@@ -58,7 +61,9 @@ export function CartView() {
     .filter((t): t is number => !!t)
     .sort((a, b) => a - b)[0];
 
-  function submit() {
+  async function submit() {
+    if (sending) return;
+    setOrderError(null);
     const e: Record<string, string> = {};
     if (customer.name.trim().length < 2) e.name = "Indique ton nom.";
     if (!isValidPhoneCI(customer.phone)) e.phone = "Numéro à 10 chiffres (ex : 07 00 00 00 00).";
@@ -71,25 +76,58 @@ export function CartView() {
       document.getElementById(`f-${Object.keys(e)[0]}`)?.focus();
       return;
     }
+
+    // On ouvre l'onglet WhatsApp tout de suite (dans le clic), sinon le navigateur bloque
+    // la fenêtre ouverte après l'attente du serveur.
+    const win = window.open("", "_blank");
+    win?.document.write(
+      '<p style="font-family:sans-serif;text-align:center;margin-top:40vh;color:#5c0325">Envoi de ta commande à BLANCA…</p>',
+    );
+    setSending(true);
+    let result: Awaited<ReturnType<typeof placeOrder>>;
+    try {
+      result = await placeOrder({
+        customer,
+        lines: lines.map(({ item }) => ({ slug: item.slug, size: item.size, qty: item.qty })),
+      });
+    } catch {
+      result = { ok: false, reason: "erreur", message: "Pas de connexion. Vérifie ton internet puis réessaie." };
+    }
+    setSending(false);
+
+    if (!result.ok) {
+      win?.close();
+      setOrderError(result.message);
+      return;
+    }
+
     const order: Order = {
-      ...newOrderMeta(),
-      lines: lines.map(({ item, product }) => ({
-        slug: product.slug,
-        name: product.name,
-        size: item.size,
-        qty: item.qty,
-        price: product.price,
-        liveCode: product.liveCode,
-      })),
-      subtotal,
-      deliveryFee: fee,
-      total,
+      id: result.code,
+      trackingToken: result.trackingToken,
+      createdAt: nowMs(),
+      lines: result.lines.length
+        ? result.lines
+        : lines.map(({ item, product }) => ({
+            slug: product.slug,
+            name: product.name,
+            size: item.size,
+            qty: item.qty,
+            price: product.price,
+            liveCode: product.liveCode,
+          })),
+      subtotal: result.subtotal,
+      deliveryFee: result.deliveryFee,
+      total: result.total,
       customer,
       status: "envoyee",
     };
     addOrder(order);
-    // TODO Supabase : enregistrer la commande côté serveur avant l'envoi WhatsApp.
-    window.open(whatsappLink(orderMessage(order)), "_blank");
+    const link = whatsappLink(orderMessage(order));
+    if (win) {
+      win.opener = null;
+      win.location.href = link;
+    }
+    else window.open(link, "_blank");
     clearCart();
     router.push("/confirmation");
   }
@@ -266,13 +304,36 @@ export function CartView() {
       {/* Bouton d'envoi */}
       {hydrated && lines.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-gradient-to-t from-ivory via-ivory/95 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-6">
+          <AnimatePresence>
+            {orderError && (
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                className="mb-3 flex items-start gap-2 rounded-2xl bg-live px-4 py-3 text-[13px] font-semibold text-white shadow-lg"
+              >
+                <AlertCircle size={18} className="mt-px shrink-0" /> {orderError}
+              </motion.p>
+            )}
+          </AnimatePresence>
           <motion.button
             type="button"
             onClick={submit}
+            disabled={sending}
+            aria-busy={sending}
             whileTap={{ scale: 0.97 }}
-            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp py-4 text-[15px] font-bold text-white shadow-lg shadow-whatsapp/30"
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp py-4 text-[15px] font-bold text-white shadow-lg shadow-whatsapp/30 disabled:opacity-80"
           >
-            <WhatsAppIcon /> Envoyer ma commande sur WhatsApp
+            {sending ? (
+              <>
+                <Loader2 size={20} className="animate-spin" /> Envoi en cours…
+              </>
+            ) : (
+              <>
+                <WhatsAppIcon /> Envoyer ma commande sur WhatsApp
+              </>
+            )}
           </motion.button>
         </div>
       )}

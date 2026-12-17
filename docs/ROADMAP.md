@@ -16,12 +16,16 @@ Numéro WhatsApp, zones et frais de livraison, paiement à la livraison, pas de 
 
 ## Phase 2 : Supabase
 - [x] Schéma + RLS : `supabase/migrations/20261216000000_init.sql` (à exécuter dans le SQL Editor).
-- [ ] Clients Supabase (`@supabase/ssr`) : navigateur (publishable), serveur (secret, `server-only`).
-- [ ] Script d'import des 8 tenues de démo de `catalog.ts` dans la base (seed).
-- [ ] Remplacer `catalog.ts` par des lectures Supabase (avec cache Next.js, même types).
-- [ ] Server Action `placeOrder` → `place_order()` avant l'envoi WhatsApp ; gérer « rupture ».
-- [ ] Page `/suivi/[token]` : statut, étapes animées, récapitulatif, bouton WhatsApp. Lien ajouté au message.
-- [ ] Retrouver une commande : numéro + 4 derniers chiffres du téléphone.
+- [x] Clients Supabase (`src/lib/supabase/`) : navigateur (publishable), serveur public (lecture du catalogue), admin (secret, `server-only`).
+- [x] Seed des 8 tenues de démo + live en cours + prochain live : `npx tsx scripts/seed.ts` (données dans `scripts/seed-data.ts`).
+- [x] Catalogue lu depuis Supabase (`src/lib/catalog-server.ts`, `"use cache"` + `cacheTag("catalog")`), transmis aux composants par `useCatalog()`. Mêmes types.
+- [x] Server Action `placeOrder` (`src/lib/order-actions.ts`) → `place_order()` avant l'envoi WhatsApp ; message clair en cas de rupture ; `updateTag("catalog")` après la commande.
+- [x] Page `/suivi/[token]` : statut, étapes animées, récapitulatif, bouton WhatsApp. Lien ajouté au message et dans « Mes commandes » (statuts rafraîchis).
+- [x] Retrouver une commande (`/suivi`) : numéro + 4 derniers chiffres du téléphone.
+- [ ] Zones de livraison lues depuis `delivery_zones` (aujourd'hui : liste fixe `delivery.ts`, frais revérifiés en base).
+- [ ] « Autres motifs » (`variants`) : pas encore de colonne en base, la section est masquée.
+- [ ] Limiter les essais sur « Retrouver ma commande » (aujourd'hui : délai fixe de 0,7 s).
+- [ ] Invalider le cache (`updateTag("catalog")`) depuis les actions du Studio.
 - [ ] Réservations des pièces uniques côté serveur (expiration 15 min).
 - ~~Auth cliente~~ : abandonnée (16/12/2026).
 

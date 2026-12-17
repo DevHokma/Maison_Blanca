@@ -29,15 +29,20 @@ export type Customer = {
 
 export type OrderLine = { slug: string; name: string; size: Size; qty: number; price: number; liveCode: string };
 
+export type OrderStatus = "envoyee" | "confirmee" | "en_route" | "livree" | "annulee";
+
 export type Order = {
+  /** Numéro donné par la base (A1001…) */
   id: string;
+  /** Code secret de la page de suivi /suivi/<token> */
+  trackingToken?: string;
   createdAt: number;
   lines: OrderLine[];
   subtotal: number;
   deliveryFee: number;
   total: number;
   customer: Customer;
-  status: "envoyee" | "confirmee" | "livree" | "annulee";
+  status: OrderStatus;
 };
 
 type ShopState = {
@@ -56,6 +61,7 @@ type ShopState = {
   setCustomer: (c: Partial<Customer>) => void;
   setBodyType: (b: BodyType) => void;
   addOrder: (o: Order) => void;
+  setOrderStatuses: (statuses: Record<string, OrderStatus>) => void;
 };
 
 export const useShop = create<ShopState>()(
@@ -113,6 +119,12 @@ export const useShop = create<ShopState>()(
       setCustomer: (c) => set((s) => ({ customer: { ...s.customer, ...c } })),
       setBodyType: (bodyType) => set({ bodyType }),
       addOrder: (o) => set((s) => ({ orders: [o, ...s.orders] })),
+      setOrderStatuses: (statuses) =>
+        set((s) => ({
+          orders: s.orders.map((o) =>
+            o.trackingToken && statuses[o.trackingToken] ? { ...o, status: statuses[o.trackingToken] } : o,
+          ),
+        })),
     }),
     {
       name: "blanca-shop",

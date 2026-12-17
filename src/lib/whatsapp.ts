@@ -1,7 +1,7 @@
 import type { Order } from "@/store/shop";
 import { fcfa } from "./format";
 import { deliveryPlace } from "./delivery";
-import { MOBILE_MONEY_NUMBER, SHOP_WHATSAPP } from "./shop-info";
+import { MOBILE_MONEY_NUMBER, SHOP_WHATSAPP, trackingUrl } from "./shop-info";
 
 export { SHOP_WHATSAPP };
 
@@ -33,6 +33,8 @@ export function orderMessage(o: Order) {
     where,
     ``,
     `💵 Je paie à la livraison (espèces, Wave ou Orange Money ${MOBILE_MONEY_NUMBER}).`,
+    o.trackingToken ? `` : null,
+    o.trackingToken ? `📦 Suivre ma commande : ${trackingUrl(o.trackingToken)}` : null,
   ]
     .filter((l) => l !== null)
     .join("\n");

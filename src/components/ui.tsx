@@ -80,7 +80,7 @@ const NAV = [
 
 export function BottomNav() {
   const path = usePathname();
-  const hidden = path.startsWith("/live") || path.startsWith("/produit") || path.startsWith("/panier") || path.startsWith("/confirmation");
+  const hidden = path.startsWith("/live") || path.startsWith("/produit") || path.startsWith("/panier") || path.startsWith("/confirmation") || path.startsWith("/suivi/");
   if (hidden) return null;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-4 pb-[max(env(safe-area-inset-bottom),12px)]">
