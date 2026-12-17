@@ -6,24 +6,48 @@ import type { OrderStatus } from "@/store/shop";
 import type { Size } from "./catalog";
 
 export const STUDIO_LOGIN = "/studio/connexion";
+export const STUDIO_NEW_PIN = "/studio/nouveau-pin";
 
 /**
- * Vérifie que la personne connectée est bien la vendeuse (table `sellers`).
- * À appeler en tête de chaque page et de chaque Server Action du Studio.
+ * Personne connectée au Studio, si son compte est dans `sellers` et actif.
+ * `mustChangePin` : PIN provisoire, elle doit d'abord choisir le sien.
  */
 export async function getSeller() {
   const supabase = await createSessionClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
   if (!userId) return null;
-  const { data: seller } = await supabase.from("sellers").select("name").eq("user_id", userId).maybeSingle();
-  if (!seller) return null;
-  return { supabase, userId, name: seller.name as string };
+  const { data: seller } = await supabase
+    .from("sellers")
+    .select("name, phone, role, active, must_change_pin")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!seller?.active) return null;
+  return {
+    supabase,
+    userId,
+    name: seller.name as string,
+    phone: seller.phone as string | null,
+    isAdmin: seller.role === "admin",
+    mustChangePin: Boolean(seller.must_change_pin),
+  };
 }
 
+/**
+ * À appeler en tête de chaque page et de chaque Server Action du Studio :
+ * renvoie vers la connexion, ou vers le choix du PIN si le code est encore provisoire.
+ */
 export async function requireSeller() {
   const seller = await getSeller();
   if (!seller) redirect(STUDIO_LOGIN);
+  if (seller.mustChangePin) redirect(STUDIO_NEW_PIN);
+  return seller;
+}
+
+/** Super admin uniquement (portail des comptes). */
+export async function requireAdmin() {
+  const seller = await requireSeller();
+  if (!seller.isAdmin) redirect("/studio");
   return seller;
 }
 
@@ -44,6 +68,7 @@ export type StudioOrder = {
 
 export type StudioDashboard = {
   sellerName: string;
+  isAdmin: boolean;
   live: { id: string; title: string; isOn: boolean; count: number } | null;
   stats: { ordersToday: number; revenueToday: number; toConfirm: number };
   orders: StudioOrder[];
@@ -80,7 +105,7 @@ function whenLabel(iso: string, today: string) {
 }
 
 export async function getStudioDashboard(): Promise<StudioDashboard> {
-  const { supabase, name } = await requireSeller();
+  const { supabase, name, isAdmin } = await requireSeller();
 
   const [ordersRes, livesRes, toConfirmRes] = await Promise.all([
     supabase
@@ -125,6 +150,7 @@ export async function getStudioDashboard(): Promise<StudioDashboard> {
 
   return {
     sellerName: name,
+    isAdmin,
     live: live ? { id: live.id, title: live.title, isOn: live.is_on, count: live.live_products.length } : null,
     stats: {
       ordersToday: todays.length,

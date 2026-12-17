@@ -1,6 +1,7 @@
 import type { OrderStatus } from "@/store/shop";
 import { fcfa } from "./format";
-import { MOBILE_MONEY_NUMBER, trackingUrl } from "./shop-info";
+import { MOBILE_MONEY_NUMBER, SITE_URL, trackingUrl } from "./shop-info";
+import { formatPhone } from "./pin";
 import { whatsappLink } from "./whatsapp";
 
 type MessageOrder = { code: string; token: string; customerName: string; phone: string; total: number; status: OrderStatus };
@@ -34,4 +35,19 @@ export function customerMessage(o: MessageOrder) {
 /** Lien wa.me vers la cliente (numéro ivoirien à 10 chiffres, indicatif 225). */
 export function customerWhatsappLink(o: MessageOrder) {
   return whatsappLink(customerMessage(o), `225${o.phone.replace(/\D/g, "")}`);
+}
+
+/** Message du super admin vers une vendeuse : accès au Studio avec son code provisoire. */
+export function accessWhatsappLink(a: { name: string; phone: string; pin: string; isNew: boolean }) {
+  const text = [
+    `Bonjour ${firstName(a.name)} 👋`,
+    a.isNew ? `Voici ton accès au Studio BLANCA :` : `Voici ton nouveau code pour le Studio BLANCA :`,
+    `${SITE_URL}/studio/connexion`,
+    ``,
+    `📱 Numéro : ${formatPhone(a.phone)}`,
+    `🔑 Code provisoire : *${a.pin}*`,
+    ``,
+    `À la première connexion, tu choisiras ton propre code à 6 chiffres. Ne le partage avec personne.`,
+  ].join("\n");
+  return whatsappLink(text, `225${a.phone}`);
 }

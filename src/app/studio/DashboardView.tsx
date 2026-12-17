@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ExternalLink, Loader2, LogOut, MapPin, Phone } from "lucide-react";
+import { ExternalLink, Loader2, LogOut, MapPin, Phone, Users } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { fcfa } from "@/lib/format";
 import { customerWhatsappLink } from "@/lib/studio-messages";
@@ -77,7 +77,17 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
           </p>
           <p className="mt-1 text-xs text-studio-muted">Espace vendeuse · {data.sellerName}</p>
         </div>
-        <form action={signOut}>
+        <div className="flex items-center gap-2">
+          {data.isAdmin && (
+            <Link
+              href="/studio/admin"
+              aria-label="Comptes du Studio"
+              className="grid h-11 w-11 place-items-center rounded-full border border-studio-line text-gold"
+            >
+              <Users size={18} />
+            </Link>
+          )}
+          <form action={signOut}>
           <button
             type="submit"
             aria-label="Se déconnecter"
@@ -85,7 +95,8 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
           >
             <LogOut size={18} />
           </button>
-        </form>
+          </form>
+        </div>
       </header>
 
       <main className="flex flex-col gap-5 px-4 pt-4">

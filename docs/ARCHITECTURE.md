@@ -80,15 +80,20 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 |---|---|
 | `src/app/layout.tsx` | Coquille commune (polices, `Providers`) |
 | `src/app/(boutique)/` | Toutes les pages clientes, avec leur layout (catalogue, barre du bas). Le groupe ne change pas les URL |
-| `src/app/studio/` | Studio vendeuse en mode sombre : `/studio/connexion`, `/studio` (tableau de bord) |
+| `src/app/studio/` | Studio vendeuse en mode sombre : `/studio/connexion`, `/studio/nouveau-pin`, `/studio` (tableau de bord), `/studio/admin` (super admin) |
 | `src/proxy.ts` | Sur `/studio/*` seulement : rafraîchit la session Supabase et renvoie vers la connexion |
 | `src/lib/supabase/server.ts` | Client serveur avec la session de la vendeuse (cookies, RLS `is_seller()`) |
-| `src/lib/studio-server.ts` | `getSeller` / `requireSeller` (vérifie la table `sellers`), `getStudioDashboard()` |
-| `src/lib/studio-actions.ts` | Server Actions : `signIn`, `signOut`, `setOrderStatus`, `setLiveOn` (chacune revérifie la vendeuse) |
+| `src/lib/studio-server.ts` | `getSeller` / `requireSeller` / `requireAdmin` (table `sellers` : actif, rôle, PIN provisoire), `getStudioDashboard()` |
+| `src/lib/pin.ts` | Téléphone → identifiant technique `<tél>@studio.blanca.invalid`, règles du PIN |
+| `src/lib/admin-actions.ts`, `admin-data.ts` | Super admin : créer un compte, nouveau code, bloquer/réactiver, débloquer |
+| `src/lib/studio-actions.ts` | Server Actions : `signIn` (téléphone + PIN, blocage 15 min après 5 essais), `changePin`, `signOut`, `setOrderStatus`, `setLiveOn` (chacune revérifie la vendeuse) |
 | `src/lib/studio-messages.ts` | Messages WhatsApp de la vendeuse vers la cliente, selon le statut |
 | `supabase/migrations/20261217000000_studio.sql` | `cancel_order()` : annule et remet les pièces en stock en une transaction |
-| `scripts/create-seller.ts` | Crée le compte vendeuse et l'ajoute à `sellers` (mot de passe saisi au clavier) |
+| `supabase/migrations/20261218000000_admin.sql` | Colonnes `phone`, `role`, `active`, `must_change_pin`, blocage ; `is_admin()`, `seller_login_failed()` |
+| `scripts/create-admin.ts` | Crée le tout premier compte super admin (PIN saisi au clavier) |
 
 - Statuts : Nouvelle → Confirmée → En route → Livrée (en retrait : Confirmée → Retirée). Annulation possible tant que la commande n'est pas livrée ; le stock revient.
 - Le bouton Live pilote le live en cours, sinon le plus récent qui a des tenues ; il invalide le cache `catalog`.
 - Le tableau de bord se recharge toutes les 20 s quand l'onglet est visible (nouvelles commandes pendant le live).
+- Connexion Studio : téléphone + PIN à 6 chiffres sur Supabase Auth (identifiant technique `.invalid`, aucun e-mail ni SMS). Les comptes sont créés par le super admin ; le PIN provisoire part sur WhatsApp et la vendeuse choisit le sien à la 1re connexion. Inscriptions publiques désactivées dans Supabase.
+- Multi-boutiques : pas encore. À faire quand une 2e vendeuse arrive (dupliquer le site, ou ajouter `shop_id`).

@@ -31,7 +31,9 @@ Numéro WhatsApp, zones et frais de livraison, paiement à la livraison, pas de 
 
 ## Phase 3 : Studio vendeuse (`/studio`)
 Maquettes : `design/stitch/studio_nouvelle_tenue`, `design/stitch/studio_tableau_de_bord`.
-- [x] Connexion vendeuse (protégée) : `/studio/connexion`, proxy + vérification `sellers` dans chaque page et action. Compte : `npx tsx scripts/create-seller.ts <e-mail>`.
+- [x] Connexion vendeuse : téléphone + PIN 6 chiffres, blocage après 5 essais, PIN provisoire puis choix du sien (`/studio/nouveau-pin`).
+- [x] Portail super admin `/studio/admin` : créer les vendeuses, envoyer le code par WhatsApp, nouveau code, bloquer/débloquer. Premier compte : `npx tsx scripts/create-admin.ts <tél> "Nom"`.
+- [ ] Multi-boutiques (autres vendeuses) : quand un 2e client arrive.
 - [x] Tableau de bord : Mode Live, stats du jour, commandes et statuts, WhatsApp vers la cliente, annulation avec remise en stock (`cancel_order`).
 - [ ] Notifications temps réel des nouvelles commandes (Supabase Realtime) : aujourd'hui rechargement toutes les 20 s.
 - [ ] Tenues : liste, ajout/modification, stock par taille, code live, lien TikTok, pièce unique.
