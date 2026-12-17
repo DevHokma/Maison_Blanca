@@ -25,14 +25,15 @@ Numéro WhatsApp, zones et frais de livraison, paiement à la livraison, pas de 
 - [ ] Zones de livraison lues depuis `delivery_zones` (aujourd'hui : liste fixe `delivery.ts`, frais revérifiés en base).
 - [ ] « Autres motifs » (`variants`) : pas encore de colonne en base, la section est masquée.
 - [ ] Limiter les essais sur « Retrouver ma commande » (aujourd'hui : délai fixe de 0,7 s).
-- [ ] Invalider le cache (`updateTag("catalog")`) depuis les actions du Studio.
+- [x] Invalider le cache (`updateTag("catalog")`) depuis les actions du Studio (live, annulation).
 - [ ] Réservations des pièces uniques côté serveur (expiration 15 min).
 - ~~Auth cliente~~ : abandonnée (16/12/2026).
 
 ## Phase 3 : Studio vendeuse (`/studio`)
 Maquettes : `design/stitch/studio_nouvelle_tenue`, `design/stitch/studio_tableau_de_bord`.
-- [ ] Connexion vendeuse (protégée).
-- [ ] Tableau de bord : Mode Live, stats du jour, commandes et statuts.
+- [x] Connexion vendeuse (protégée) : `/studio/connexion`, proxy + vérification `sellers` dans chaque page et action. Compte : `npx tsx scripts/create-seller.ts <e-mail>`.
+- [x] Tableau de bord : Mode Live, stats du jour, commandes et statuts, WhatsApp vers la cliente, annulation avec remise en stock (`cancel_order`).
+- [ ] Notifications temps réel des nouvelles commandes (Supabase Realtime) : aujourd'hui rechargement toutes les 20 s.
 - [ ] Tenues : liste, ajout/modification, stock par taille, code live, lien TikTok, pièce unique.
 - [ ] Mannequins : bibliothèque de 6 à 8 mannequins IA.
 - [ ] Upload photo (caméra, galerie, extraction d'image d'une vidéo).

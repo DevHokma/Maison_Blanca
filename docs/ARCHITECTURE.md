@@ -68,9 +68,27 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 | `src/components/CatalogProvider.tsx` | Le layout lit `getCatalog()` et le passe aux composants client (`useCatalog()`) |
 | `src/lib/orders-server.ts` | Lecture par `tracking_token`, recherche numéro + 4 chiffres, statuts |
 | `src/lib/order-actions.ts` | Server Actions : `placeOrder`, `findOrder`, `refreshOrderStatuses` |
-| `src/app/suivi/` | `/suivi` (retrouver ma commande) et `/suivi/[token]` (suivi, sans cache) |
+| `src/app/(boutique)/suivi/` | `/suivi` (retrouver ma commande) et `/suivi/[token]` (suivi, sans cache) |
 | `scripts/seed.ts` | Import des tenues de démo (`npx tsx scripts/seed.ts`) |
 
 - Le panier ouvre l'onglet WhatsApp **dans le clic** puis y charge le lien après la réponse du serveur (sinon le navigateur bloque la fenêtre). En cas d'erreur l'onglet est refermé.
 - La page de suivi ne renvoie ni téléphone ni adresse complète, n'est pas indexée et n'envoie pas le lien secret en `Referer`.
 - `PrintArt` affiche `product.images[bodyType]` dès qu'une photo validée existe dans `product_images`.
+
+## Où vit quoi (Phase 3 : Studio)
+| Fichier | Rôle |
+|---|---|
+| `src/app/layout.tsx` | Coquille commune (polices, `Providers`) |
+| `src/app/(boutique)/` | Toutes les pages clientes, avec leur layout (catalogue, barre du bas). Le groupe ne change pas les URL |
+| `src/app/studio/` | Studio vendeuse en mode sombre : `/studio/connexion`, `/studio` (tableau de bord) |
+| `src/proxy.ts` | Sur `/studio/*` seulement : rafraîchit la session Supabase et renvoie vers la connexion |
+| `src/lib/supabase/server.ts` | Client serveur avec la session de la vendeuse (cookies, RLS `is_seller()`) |
+| `src/lib/studio-server.ts` | `getSeller` / `requireSeller` (vérifie la table `sellers`), `getStudioDashboard()` |
+| `src/lib/studio-actions.ts` | Server Actions : `signIn`, `signOut`, `setOrderStatus`, `setLiveOn` (chacune revérifie la vendeuse) |
+| `src/lib/studio-messages.ts` | Messages WhatsApp de la vendeuse vers la cliente, selon le statut |
+| `supabase/migrations/20261217000000_studio.sql` | `cancel_order()` : annule et remet les pièces en stock en une transaction |
+| `scripts/create-seller.ts` | Crée le compte vendeuse et l'ajoute à `sellers` (mot de passe saisi au clavier) |
+
+- Statuts : Nouvelle → Confirmée → En route → Livrée (en retrait : Confirmée → Retirée). Annulation possible tant que la commande n'est pas livrée ; le stock revient.
+- Le bouton Live pilote le live en cours, sinon le plus récent qui a des tenues ; il invalide le cache `catalog`.
+- Le tableau de bord se recharge toutes les 20 s quand l'onglet est visible (nouvelles commandes pendant le live).
