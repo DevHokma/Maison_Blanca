@@ -70,7 +70,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
   const orders = data.orders.filter((o) => (current.statuses as readonly OrderStatus[]).includes(o.status));
 
   return (
-    <div className="flex min-h-dvh flex-col pb-10">
+    <div className="flex min-h-dvh flex-col pb-28">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-studio-line/50 bg-studio/90 px-4 py-3 backdrop-blur-md">
         <div className="leading-none">
           <p className="font-serif text-[24px] font-bold tracking-[0.04em]">
@@ -156,7 +156,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed inset-x-4 bottom-6 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-espresso shadow-lg"
+            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-espresso shadow-lg"
           >
             {error}
           </motion.p>

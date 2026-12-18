@@ -47,8 +47,10 @@ function toProduct(row: ProductRow, liveIds: Set<string>): Product {
   for (const s of row.product_stock) stock[s.size] = s.quantity;
 
   const images: Product["images"] = {};
+  let photo: string | undefined;
   for (const img of [...row.product_images].sort((a, b) => a.position - b.position)) {
     if (img.body_type && !images[img.body_type]) images[img.body_type] = img.url;
+    if (!img.body_type && !photo) photo = img.url;
   }
 
   const palette = row.palette.length >= 3 ? (row.palette.slice(0, 3) as [string, string, string]) : FALLBACK_PALETTE;
@@ -69,6 +71,7 @@ function toProduct(row: ProductRow, liveIds: Set<string>): Product {
     isNew: row.is_new || undefined,
     tiktokUrl: row.tiktok_url ?? undefined,
     images: Object.keys(images).length ? images : undefined,
+    photo,
   };
 }
 

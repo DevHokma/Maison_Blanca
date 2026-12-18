@@ -14,13 +14,13 @@ export function PrintArt({
   className = "",
   showFigure = true,
 }: {
-  product: Pick<Product, "palette" | "print" | "name" | "images">;
+  product: Pick<Product, "palette" | "print" | "name" | "images" | "photo">;
   bodyType?: BodyType;
   className?: string;
   showFigure?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
-  const photo = product.images?.[bodyType];
+  const photo = product.images?.[bodyType] ?? product.photo;
   if (photo) {
     return (
       // eslint-disable-next-line @next/next/no-img-element

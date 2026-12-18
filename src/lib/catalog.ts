@@ -14,6 +14,26 @@ export type Category =
 
 export type Print = "wax" | "bogolan" | "tie-dye";
 
+export const PRINTS: { id: Print; label: string }[] = [
+  { id: "wax", label: "Wax" },
+  { id: "bogolan", label: "Bogolan" },
+  { id: "tie-dye", label: "Tie-dye" },
+];
+
+/** Couleurs du visuel de remplacement (tant qu'il n'y a pas de photo), selon le motif. */
+export const PRINT_PALETTE: Record<Print, [string, string, string]> = {
+  wax: ["#7a1e3a", "#f6e5de", "#c9a45c"],
+  bogolan: ["#5b3a24", "#efe0c8", "#1f1712"],
+  "tie-dye": ["#2f4d7a", "#e3ecf7", "#c9a45c"],
+};
+
+/** La base dit « robes », l'interface dit « robes-longues ». */
+export const CATEGORY_TO_DB: Record<Category, string> = {
+  combinaisons: "combinaisons",
+  "robes-longues": "robes",
+  ensembles: "ensembles",
+};
+
 export type BodyType = "fine" | "moyenne" | "ronde" | "grande";
 
 export const BODY_TYPES: { id: BodyType; label: string; model: string }[] = [
@@ -42,6 +62,8 @@ export type Product = {
   tiktokUrl?: string;
   /** Photos IA par morphologie (renseignées depuis le Studio) */
   images?: Partial<Record<BodyType, string>>;
+  /** Photo d'origine prise par la vendeuse (buste, à plat) : affichée tant qu'il n'y a pas de photo IA */
+  photo?: string;
   /** Slugs d'autres motifs du même modèle */
   variants?: string[];
 };

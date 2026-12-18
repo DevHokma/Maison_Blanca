@@ -90,6 +90,11 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 | `src/lib/studio-messages.ts` | Messages WhatsApp de la vendeuse vers la cliente, selon le statut |
 | `supabase/migrations/20261217000000_studio.sql` | `cancel_order()` : annule et remet les pièces en stock en une transaction |
 | `supabase/migrations/20261218000000_admin.sql` | Colonnes `phone`, `role`, `active`, `must_change_pin`, blocage ; `is_admin()`, `seller_login_failed()` |
+| `src/app/studio/tenues/` | Liste (`ProductsView`), fiche partagée ajout/modification (`ProductForm`) |
+| `src/lib/studio-products-server.ts`, `studio-product-actions.ts` | Lecture des tenues (brouillons compris) ; `saveProduct`, `setPublished`, `setProductInLive`, `deleteProduct` |
+| `src/lib/upload-photo.ts` | Réduit la photo sur le téléphone puis l'envoie dans le bucket `product-images` (session de la vendeuse) |
+| `public/studio.webmanifest`, `public/studio-sw.js`, `public/studio-icons/` | App installable du Studio ; le service worker ne met rien en cache (écran hors connexion seulement) |
+| `next.config.ts` | En-têtes de sécurité (anti-iframe, nosniff, HSTS…) |
 | `scripts/create-admin.ts` | Crée le tout premier compte super admin (PIN saisi au clavier) |
 
 - Statuts : Nouvelle → Confirmée → En route → Livrée (en retrait : Confirmée → Retirée). Annulation possible tant que la commande n'est pas livrée ; le stock revient.
@@ -97,3 +102,5 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 - Le tableau de bord se recharge toutes les 20 s quand l'onglet est visible (nouvelles commandes pendant le live).
 - Connexion Studio : téléphone + PIN à 6 chiffres sur Supabase Auth (identifiant technique `.invalid`, aucun e-mail ni SMS). Les comptes sont créés par le super admin ; le PIN provisoire part sur WhatsApp et la vendeuse choisit le sien à la 1re connexion. Inscriptions publiques désactivées dans Supabase.
 - Multi-boutiques : pas encore. À faire quand une 2e vendeuse arrive (dupliquer le site, ou ajouter `shop_id`).
+- Photos : la photo d'origine (`product_images.body_type = null`) sert d'image en boutique tant qu'il n'y a pas de photo IA pour la morphologie. Seules les URL de notre bucket sont acceptées ; les fichiers retirés sont supprimés du stockage.
+- Next 16 garde les pages visitées montées (cachées) : pas d'animation de sortie sur une liste qui peut changer pendant qu'on est ailleurs.

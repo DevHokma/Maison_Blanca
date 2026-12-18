@@ -95,6 +95,14 @@ type OrderRow = {
 
 type LiveRow = { id: string; title: string; is_on: boolean; created_at: string; live_products: { product_id: string }[] };
 
+/**
+ * Le live piloté depuis le Studio : celui qui est en cours, sinon le plus récent qui a des tenues,
+ * sinon le plus récent tout court. `lives` doit être trié du plus récent au plus ancien.
+ */
+export function pickLive<T extends { is_on: boolean; live_products: unknown[] }>(lives: T[]): T | null {
+  return lives.find((l) => l.is_on) ?? lives.find((l) => l.live_products.length > 0) ?? lives[0] ?? null;
+}
+
 const TZ = "Africa/Abidjan";
 const dayKey = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: TZ });
 const hourFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
@@ -150,7 +158,7 @@ export async function getStudioDashboard(): Promise<StudioDashboard> {
 
   // Le live piloté par le bouton : celui qui est en cours, sinon le plus récent qui a des tenues.
   const lives = (livesRes.data ?? []) as LiveRow[];
-  const live = lives.find((l) => l.is_on) ?? lives.find((l) => l.live_products.length > 0) ?? null;
+  const live = pickLive(lives);
 
   return {
     sellerName: name,

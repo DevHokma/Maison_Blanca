@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { StudioNav } from "./StudioNav";
 
 export const metadata: Metadata = {
   title: { default: "Studio", template: "%s · BLANCA Studio" },
@@ -19,6 +21,10 @@ export default function StudioLayout({ children }: LayoutProps<"/studio">) {
   return (
     <div className="min-h-dvh bg-studio text-studio-text">
       <div className="mx-auto min-h-dvh max-w-md">{children}</div>
+      {/* Lit l'URL : inconnue au pré-rendu des pages dynamiques. */}
+      <Suspense fallback={null}>
+        <StudioNav />
+      </Suspense>
     </div>
   );
 }

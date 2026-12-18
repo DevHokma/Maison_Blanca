@@ -1,0 +1,115 @@
+import "server-only";
+import { pickLive, requireSeller } from "./studio-server";
+import { PRINT_PALETTE, SIZES, type Category, type Print, type Size } from "./catalog";
+
+/** Tenue telle que la voit le Studio (y compris les brouillons non publiés). */
+export type StudioProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  price: number;
+  category: Category;
+  print: Print;
+  liveCode: string;
+  fabric: string;
+  description: string;
+  tiktokUrl: string;
+  uniquePiece: boolean;
+  isNew: boolean;
+  published: boolean;
+  inLive: boolean;
+  stock: Record<Size, number>;
+  /** Photos d'origine (prises par la vendeuse), dans l'ordre : la 1re est la principale. */
+  photos: { id: string; url: string }[];
+  /** Nombre de photos IA déjà rattachées (phase 4). */
+  aiPhotos: number;
+  palette: [string, string, string];
+};
+
+const CATEGORY_FROM_DB: Record<string, Category> = {
+  combinaisons: "combinaisons",
+  robes: "robes-longues",
+  ensembles: "ensembles",
+};
+
+type Row = {
+  id: string;
+  slug: string;
+  name: string;
+  price: number;
+  category: string;
+  print: string | null;
+  live_code: string | null;
+  fabric: string | null;
+  description: string | null;
+  tiktok_url: string | null;
+  unique_piece: boolean;
+  is_new: boolean;
+  published: boolean;
+  palette: string[];
+  product_stock: { size: Size; quantity: number }[];
+  product_images: { id: string; url: string; body_type: string | null; position: number }[];
+};
+
+const SELECT =
+  "id, slug, name, price, category, print, live_code, fabric, description, tiktok_url, unique_piece, is_new, published, palette, product_stock(size, quantity), product_images(id, url, body_type, position)";
+
+function toStudioProduct(r: Row, liveIds: Set<string>): StudioProduct {
+  const stock = Object.fromEntries(SIZES.map((s) => [s, 0])) as Record<Size, number>;
+  for (const s of r.product_stock) stock[s.size] = s.quantity;
+  const images = [...r.product_images].sort((a, b) => a.position - b.position);
+  const print = (["wax", "bogolan", "tie-dye"].includes(r.print ?? "") ? r.print : "wax") as Print;
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    price: r.price,
+    category: CATEGORY_FROM_DB[r.category] ?? "robes-longues",
+    print,
+    liveCode: r.live_code ?? "",
+    fabric: r.fabric ?? "",
+    description: r.description ?? "",
+    tiktokUrl: r.tiktok_url ?? "",
+    uniquePiece: r.unique_piece,
+    isNew: r.is_new,
+    published: r.published,
+    inLive: liveIds.has(r.id),
+    stock,
+    photos: images.filter((i) => !i.body_type).map((i) => ({ id: i.id, url: i.url })),
+    aiPhotos: images.filter((i) => i.body_type).length,
+    palette: r.palette.length >= 3 ? (r.palette.slice(0, 3) as [string, string, string]) : PRINT_PALETTE[print],
+  };
+}
+
+async function liveProductIds(supabase: Awaited<ReturnType<typeof requireSeller>>["supabase"]) {
+  const { data } = await supabase
+    .from("lives")
+    .select("id, is_on, live_products(product_id)")
+    .order("created_at", { ascending: false });
+  const live = pickLive((data ?? []) as { id: string; is_on: boolean; live_products: { product_id: string }[] }[]);
+  return {
+    live: live ? { id: live.id, isOn: live.is_on } : null,
+    ids: new Set((live?.live_products ?? []).map((lp) => lp.product_id)),
+  };
+}
+
+export async function listStudioProducts() {
+  const { supabase } = await requireSeller();
+  const [res, live] = await Promise.all([
+    supabase.from("products").select(SELECT).order("created_at", { ascending: false }).returns<Row[]>(),
+    liveProductIds(supabase),
+  ]);
+  if (res.error) throw new Error(`Tenues illisibles : ${res.error.message}`);
+  return { products: (res.data ?? []).map((r) => toStudioProduct(r, live.ids)), live: live.live };
+}
+
+export async function getStudioProduct(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { supabase } = await requireSeller();
+  const [res, live] = await Promise.all([
+    supabase.from("products").select(SELECT).eq("id", id).maybeSingle<Row>(),
+    liveProductIds(supabase),
+  ]);
+  if (res.error) throw new Error(`Tenue illisible : ${res.error.message}`);
+  return res.data ? toStudioProduct(res.data, live.ids) : null;
+}
