@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { io } from "next/cache";
 import { createSessionClient } from "./supabase/server";
 import { deliveryPlace } from "./delivery";
 import type { OrderStatus } from "@/store/shop";
@@ -13,6 +14,8 @@ export const STUDIO_NEW_PIN = "/studio/nouveau-pin";
  * `mustChangePin` : PIN provisoire, elle doit d'abord choisir le sien.
  */
 export async function getSeller() {
+  // Tout ce qui suit dépend de la requête (session, expiration du jeton, heure) : jamais pré-rendu.
+  await io();
   const supabase = await createSessionClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
@@ -124,6 +127,7 @@ export async function getStudioDashboard(): Promise<StudioDashboard> {
   if (ordersRes.error) throw new Error(`Commandes illisibles : ${ordersRes.error.message}`);
   if (livesRes.error) throw new Error(`Lives illisibles : ${livesRes.error.message}`);
 
+  await io(); // l'heure se lit à la requête, jamais au pré-rendu
   const today = dayKey(new Date());
   const rows = (ordersRes.data ?? []) as OrderRow[];
 

@@ -3,6 +3,11 @@ import type { Metadata, Viewport } from "next";
 export const metadata: Metadata = {
   title: { default: "Studio", template: "%s · BLANCA Studio" },
   robots: { index: false, follow: false },
+  // App installable « BLANCA Studio » (portée /studio), distincte de la boutique.
+  manifest: "/studio.webmanifest",
+  applicationName: "BLANCA Studio",
+  appleWebApp: { capable: true, title: "BLANCA Studio", statusBarStyle: "black" },
+  icons: { icon: "/studio-icons/icon-192.png", apple: "/studio-icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./LoginForm";
+import { InstallStudio } from "@/components/InstallStudio";
 
 export const metadata: Metadata = { title: "Connexion" };
 
@@ -11,6 +12,9 @@ export default function StudioLoginPage() {
       </p>
       <p className="mt-2 text-sm text-studio-muted">Espace vendeuse : commandes, live et tenues.</p>
       <LoginForm />
+      <div className="mt-8">
+        <InstallStudio />
+      </div>
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { createAdminClient } from "./supabase/admin";
 import { requireAdmin } from "./studio-server";
 
@@ -21,6 +22,7 @@ export async function listAccounts(): Promise<StudioAccount[]> {
     .select("user_id, name, phone, role, active, must_change_pin, locked_until, created_at")
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Comptes illisibles : ${error.message}`);
+  await io(); // l'heure se lit à la requête, jamais au pré-rendu
   const now = Date.now();
   return (data ?? []).map((s) => ({
     userId: s.user_id,

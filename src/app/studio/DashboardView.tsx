@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ExternalLink, Loader2, LogOut, MapPin, Phone, Users } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { InstallStudio } from "@/components/InstallStudio";
 import { fcfa } from "@/lib/format";
 import { customerWhatsappLink } from "@/lib/studio-messages";
 import { setLiveOn, setOrderStatus, signOut } from "@/lib/studio-actions";
@@ -100,6 +101,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
       </header>
 
       <main className="flex flex-col gap-5 px-4 pt-4">
+        <InstallStudio />
         <LiveCard live={data.live} onError={setError} />
 
         <section aria-label="Statistiques du jour" className="grid grid-cols-3 gap-2.5">
