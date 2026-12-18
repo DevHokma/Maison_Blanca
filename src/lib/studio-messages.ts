@@ -51,3 +51,46 @@ export function accessWhatsappLink(a: { name: string; phone: string; pin: string
   ].join("\n");
   return whatsappLink(text, `225${a.phone}`);
 }
+
+type ReceiptOrder = MessageOrder & {
+  mode: "livraison" | "retrait";
+  place: string;
+  landmark: string | null;
+  subtotal: number;
+  deliveryFee: number;
+  date: string;
+  lines: { name: string; liveCode: string | null; size: string; qty: number; price: number }[];
+};
+
+/** Une commande livrée a été payée (paiement à la livraison ou au retrait). */
+export const isPaid = (o: { status: OrderStatus }) => o.status === "livree";
+
+/** Reçu en texte, pour WhatsApp (gras avec *…*). */
+export function receiptMessage(o: ReceiptOrder) {
+  const lines = o.lines.map(
+    (l) => `${l.qty} × ${l.name}${l.liveCode ? ` (${l.liveCode})` : ""} · ${l.size} : ${fcfa(l.price * l.qty)}`,
+  );
+  const delivery =
+    o.mode === "retrait" ? `Retrait en boutique : gratuit` : `Livraison (${o.place}) : ${o.deliveryFee ? fcfa(o.deliveryFee) : "gratuite"}`;
+  const payment = isPaid(o)
+    ? `✅ *Payée.* Merci pour ta confiance 💛`
+    : `💵 À payer ${o.mode === "retrait" ? "au retrait" : "à la livraison"} : espèces, Wave ou Orange Money (${MOBILE_MONEY_NUMBER}).`;
+  return [
+    `🧾 *Reçu BLANCA Collection*`,
+    `Commande *#${o.code}* · ${o.date}`,
+    `Cliente : ${o.customerName} · ${formatPhone(o.phone)}`,
+    ``,
+    ...lines,
+    ``,
+    `Sous-total : ${fcfa(o.subtotal)}`,
+    delivery,
+    `*Total : ${fcfa(o.total)}*`,
+    payment,
+    ``,
+    `📦 Suivi : ${trackingUrl(o.token)}`,
+  ].join("\n");
+}
+
+export function receiptWhatsappLink(o: ReceiptOrder) {
+  return whatsappLink(receiptMessage(o), `225${o.phone.replace(/\D/g, "")}`);
+}

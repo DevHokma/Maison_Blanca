@@ -3,17 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { ExternalLink, LayoutDashboard, Shirt } from "lucide-react";
+import { ExternalLink, LayoutDashboard, Settings, Shirt } from "lucide-react";
 
 const ITEMS = [
   { href: "/studio", label: "Tableau", icon: LayoutDashboard, match: (p: string) => p === "/studio" },
   { href: "/studio/tenues", label: "Tenues", icon: Shirt, match: (p: string) => p.startsWith("/studio/tenues") },
+  { href: "/studio/reglages", label: "Réglages", icon: Settings, match: (p: string) => p === "/studio/reglages" },
 ];
 
-/** Barre du bas du Studio : seulement sur le tableau de bord et les tenues (pas sur la connexion ni les formulaires). */
+/** Barre du bas du Studio : sur les écrans principaux (pas sur la connexion ni les formulaires). */
 export function StudioNav() {
   const pathname = usePathname();
-  const show = pathname === "/studio" || pathname === "/studio/tenues";
+  const show = ITEMS.some((i) => i.href === pathname);
   if (!show) return null;
 
   return (
@@ -21,7 +22,7 @@ export function StudioNav() {
       aria-label="Navigation Studio"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-studio-line/60 bg-studio/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
     >
-      <div className="mx-auto grid max-w-md grid-cols-3">
+      <div className="mx-auto grid max-w-md grid-cols-4">
         {ITEMS.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (

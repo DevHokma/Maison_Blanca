@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AlertCircle, ArrowLeft, ChevronDown, Loader2, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
 import { useCatalog } from "@/components/CatalogProvider";
-import { COMMUNES, EXPEDITION, ZONE_GROUPS, deliveryFee, deliveryPlace } from "@/lib/delivery";
+import { EXPEDITION, ZONE_GROUPS, deliveryFee, deliveryPlace } from "@/lib/delivery";
 import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
 import { fcfa, isValidPhoneCI, nowMs } from "@/lib/format";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
@@ -20,9 +20,13 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 export function CartView() {
   const router = useRouter();
   const hydrated = useHydrated();
-  const { getProduct } = useCatalog();
+  const { getProduct, zones } = useCatalog();
   const cart = useShop((s) => s.cart);
-  const customer = useShop((s) => s.customer);
+  const savedCustomer = useShop((s) => s.customer);
+  // Commune gardée sur le téléphone mais plus livrée (zone désactivée) : on prend la première zone.
+  const customer = zones.some((z) => z.name === savedCustomer.commune)
+    ? savedCustomer
+    : { ...savedCustomer, commune: zones.find((z) => z.name === "Cocody")?.name ?? zones[0]?.name ?? "" };
   const setCustomer = useShop((s) => s.setCustomer);
   const setQty = useShop((s) => s.setQty);
   const remove = useShop((s) => s.remove);
@@ -53,7 +57,7 @@ export function CartView() {
       })
     : [];
   const subtotal = lines.reduce((a, l) => a + l.product.price * l.item.qty, 0);
-  const fee = customer.mode === "livraison" ? deliveryFee(customer.commune) : 0;
+  const fee = customer.mode === "livraison" ? deliveryFee(zones, customer.commune) : 0;
   const total = subtotal + fee;
   const count = lines.reduce((a, l) => a + l.item.qty, 0);
   const soonest = lines
@@ -245,9 +249,9 @@ export function CartView() {
                         onChange={(e) => setCustomer({ commune: e.target.value })}
                         className="input appearance-none pr-10"
                       >
-                        {(Object.keys(ZONE_GROUPS) as (keyof typeof ZONE_GROUPS)[]).map((g) => (
+                        {(Object.keys(ZONE_GROUPS) as (keyof typeof ZONE_GROUPS)[]).filter((g) => zones.some((z) => z.group === g)).map((g) => (
                           <optgroup key={g} label={ZONE_GROUPS[g]}>
-                            {COMMUNES.filter((c) => c.group === g).map((c) => (
+                            {zones.filter((c) => c.group === g).map((c) => (
                               <option key={c.name} value={c.name}>
                                 {c.name} · {fcfa(c.fee)}
                               </option>

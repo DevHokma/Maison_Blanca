@@ -96,6 +96,11 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 | `public/studio.webmanifest`, `public/studio-sw.js`, `public/studio-icons/` | App installable du Studio ; le service worker ne met rien en cache (écran hors connexion seulement) |
 | `next.config.ts` | En-têtes de sécurité (anti-iframe, nosniff, HSTS…) |
 | `scripts/create-admin.ts` | Crée le tout premier compte super admin (PIN saisi au clavier) |
+| `src/app/studio/reglages/` | Réglages : zones de livraison et catégories |
+| `src/lib/studio-settings-server.ts`, `studio-settings-actions.ts` | Lecture et modification des zones (`delivery_zones`) et des catégories (`categories`) |
+| `src/app/studio/ReceiptSheet.tsx`, `src/lib/receipt-image.ts` | Reçu : image PNG dessinée sur le téléphone (canvas), partage WhatsApp ; texte dans `studio-messages.ts` |
+| `src/lib/rate-limit.ts` | Limite d'essais par empreinte d'appareil (IP hachée) ou par numéro de commande |
+| `supabase/migrations/20261219000000_reglages.sql` | Table `categories` (remplace l'enum), plafond des frais, table `rate_limits` + `rate_limit_hit()` |
 
 - Statuts : Nouvelle → Confirmée → En route → Livrée (en retrait : Confirmée → Retirée). Annulation possible tant que la commande n'est pas livrée ; le stock revient.
 - Le bouton Live pilote le live en cours, sinon le plus récent qui a des tenues ; il invalide le cache `catalog`.
@@ -104,3 +109,6 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 - Multi-boutiques : pas encore. À faire quand une 2e vendeuse arrive (dupliquer le site, ou ajouter `shop_id`).
 - Photos : la photo d'origine (`product_images.body_type = null`) sert d'image en boutique tant qu'il n'y a pas de photo IA pour la morphologie. Seules les URL de notre bucket sont acceptées ; les fichiers retirés sont supprimés du stockage.
 - Next 16 garde les pages visitées montées (cachées) : pas d'animation de sortie sur une liste qui peut changer pendant qu'on est ailleurs.
+- Catégories : l'identifiant (`slug`) ne change jamais, seul le nom affiché se renomme. Une catégorie qui contient des tenues ne se supprime pas. La boutique n'affiche que les catégories qui ont des tenues en ligne.
+- Zones : le nom sert de clé aux commandes. Une zone déjà utilisée ne se supprime pas, on la met en pause. La zone « Autre ville (expédition) » ne se supprime pas.
+- Limite d'essais : en cas de panne de la base, on laisse passer (ne jamais bloquer une cliente pour une panne).

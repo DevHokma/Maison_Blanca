@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { refresh, revalidatePath, updateTag } from "next/cache";
 import { CATALOG_TAG } from "./catalog-server";
 import { pickLive, requireSeller } from "./studio-server";
-import { CATEGORY_TO_DB, PRINT_PALETTE, SIZES, type Category, type Print } from "./catalog";
+import { PRINT_PALETTE, SIZES, type Print } from "./catalog";
+import { ensureCategory, slugify } from "./studio-settings-server";
 import { supabaseUrl } from "./supabase/env";
 import { createAdminClient } from "./supabase/admin";
 
@@ -15,7 +16,6 @@ export type SaveResult = { ok: false; error: string; field?: string };
 export type QuickResult = { ok: true } | { ok: false; error: string };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CATEGORIES: Category[] = ["combinaisons", "robes-longues", "ensembles"];
 const PRINTS: Print[] = ["wax", "bogolan", "tie-dye"];
 const BUCKET = "product-images";
 const MAX_PHOTOS = 8;
@@ -34,18 +34,6 @@ function storagePath(url: string) {
 async function removeFiles(urls: string[]) {
   const paths = urls.map(storagePath).filter((p): p is string => !!p);
   if (paths.length) await createAdminClient().storage.from(BUCKET).remove(paths);
-}
-
-function slugify(name: string) {
-  return (
-    name
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "tenue"
-  );
 }
 
 function isTikTokUrl(value: string) {
@@ -95,9 +83,17 @@ export async function saveProduct(formData: FormData): Promise<SaveResult> {
     return { ok: false, error: "Prix invalide (en FCFA, ex. 14000).", field: "price" };
   }
 
-  const category = str("category") as Category;
+  // Catégorie existante, ou nouvelle catégorie tapée par la vendeuse (« Autre »).
+  // Elle n'est créée qu'après toutes les vérifications.
+  let category = str("category");
+  const newCategory = category === "__nouvelle__" ? str("category_new") : null;
+  if (newCategory !== null) {
+    if (!slugify(newCategory)) return { ok: false, error: "Donne un nom à la nouvelle catégorie.", field: "category" };
+  } else {
+    const { data: known } = category ? await db.from("categories").select("slug").eq("slug", category).maybeSingle() : { data: null };
+    if (!known) return { ok: false, error: "Choisis une catégorie.", field: "category" };
+  }
   const print = str("print") as Print;
-  if (!CATEGORIES.includes(category)) return { ok: false, error: "Choisis une catégorie.", field: "category" };
   if (!PRINTS.includes(print)) return { ok: false, error: "Choisis un motif.", field: "print" };
 
   const liveCode = str("live_code").toUpperCase().replace(/\s+/g, "");
@@ -136,10 +132,16 @@ export async function saveProduct(formData: FormData): Promise<SaveResult> {
     return { ok: false, error: "Photos invalides.", field: "photos" };
   }
 
+  if (newCategory !== null) {
+    const created = await ensureCategory(db, newCategory);
+    if ("error" in created) return { ok: false, error: created.error, field: "category" };
+    category = created.id;
+  }
+
   const fields = {
     name,
     price,
-    category: CATEGORY_TO_DB[category],
+    category,
     print,
     live_code: liveCode || null,
     fabric: fabric || null,
@@ -159,7 +161,7 @@ export async function saveProduct(formData: FormData): Promise<SaveResult> {
     const { error } = await db.from("products").update({ ...fields, ...palette }).eq("id", id);
     if (error) return productError(error);
   } else {
-    const base = slugify(name);
+    const base = slugify(name) || "tenue";
     let created: { id: string } | null = null;
     for (let attempt = 0; attempt < 5 && !created; attempt++) {
       const slug = attempt === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;

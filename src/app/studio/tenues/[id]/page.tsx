@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getStudioProduct } from "@/lib/studio-products-server";
+import { listStudioCategories } from "@/lib/studio-settings-server";
 import { ProductForm } from "../ProductForm";
 
 export const metadata: Metadata = { title: "Modifier la tenue" };
@@ -18,7 +19,7 @@ export default function EditProductPage({ params }: PageProps<"/studio/tenues/[i
 
 // Lit la session (cookies) : derrière le Suspense.
 async function Edit({ id }: { id: string }) {
-  const product = await getStudioProduct(id);
+  const [product, categories] = await Promise.all([getStudioProduct(id), listStudioCategories()]);
   if (!product) notFound();
-  return <ProductForm product={product} />;
+  return <ProductForm product={product} categories={categories} />;
 }

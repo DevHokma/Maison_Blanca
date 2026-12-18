@@ -63,10 +63,14 @@ export type StudioOrder = {
   mode: "livraison" | "retrait";
   place: string;
   landmark: string | null;
+  subtotal: number;
+  deliveryFee: number;
   total: number;
   status: OrderStatus;
   when: string;
-  lines: { name: string; liveCode: string | null; size: Size; qty: number }[];
+  /** Date complète pour le reçu : « 18 déc. 2026 à 14:15 ». */
+  date: string;
+  lines: { name: string; liveCode: string | null; size: Size; qty: number; price: number }[];
 };
 
 export type StudioDashboard = {
@@ -87,10 +91,12 @@ type OrderRow = {
   commune: string | null;
   city: string | null;
   landmark: string | null;
+  subtotal: number;
+  delivery_fee: number;
   total: number;
   status: OrderStatus;
   created_at: string;
-  order_lines: { product_name: string; live_code: string | null; size: Size; qty: number }[];
+  order_lines: { product_name: string; live_code: string | null; size: Size; qty: number; unit_price: number }[];
 };
 
 type LiveRow = { id: string; title: string; is_on: boolean; created_at: string; live_products: { product_id: string }[] };
@@ -107,6 +113,7 @@ const TZ = "Africa/Abidjan";
 const dayKey = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: TZ });
 const hourFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 const dayFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, day: "numeric", month: "short" });
+const fullFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, day: "numeric", month: "short", year: "numeric" });
 
 /** Libellé court : « 14:15 » aujourd'hui, « 15 déc. · 14:15 » sinon. */
 function whenLabel(iso: string, today: string) {
@@ -122,7 +129,7 @@ export async function getStudioDashboard(): Promise<StudioDashboard> {
     supabase
       .from("orders")
       .select(
-        "id, code, tracking_token, customer_name, phone, mode, commune, city, landmark, total, status, created_at, order_lines (product_name, live_code, size, qty)",
+        "id, code, tracking_token, customer_name, phone, mode, commune, city, landmark, subtotal, delivery_fee, total, status, created_at, order_lines (product_name, live_code, size, qty, unit_price)",
       )
       .order("created_at", { ascending: false })
       .limit(150),
@@ -148,10 +155,13 @@ export async function getStudioDashboard(): Promise<StudioDashboard> {
     mode: o.mode,
     place: o.mode === "retrait" ? "Retrait" : deliveryPlace(o.commune ?? "", o.city ?? undefined),
     landmark: o.landmark,
+    subtotal: o.subtotal,
+    deliveryFee: o.delivery_fee,
     total: o.total,
     status: o.status,
     when: whenLabel(o.created_at, today),
-    lines: o.order_lines.map((l) => ({ name: l.product_name, liveCode: l.live_code, size: l.size, qty: l.qty })),
+    date: `${fullFmt.format(new Date(o.created_at))} à ${hourFmt.format(new Date(o.created_at))}`,
+    lines: o.order_lines.map((l) => ({ name: l.product_name, liveCode: l.live_code, size: l.size, qty: l.qty, price: l.unit_price })),
   }));
 
   const todays = rows.filter((o) => dayKey(new Date(o.created_at)) === today && o.status !== "annulee");

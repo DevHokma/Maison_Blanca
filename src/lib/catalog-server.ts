@@ -2,17 +2,11 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "./supabase/public";
-import type { BodyType, Catalog, Category, LiveInfo, Print, Product, Size } from "./catalog";
+import type { BodyType, Catalog, CategoryInfo, LiveInfo, Print, Product, Size } from "./catalog";
+import type { Zone, ZoneGroup } from "./delivery";
 
 /** Étiquette de cache : à invalider (`updateTag` / `revalidateTag`) quand le catalogue change. */
 export const CATALOG_TAG = "catalog";
-
-// La base dit « robes », l'interface dit « robes-longues ».
-const CATEGORY_FROM_DB: Record<string, Category> = {
-  combinaisons: "combinaisons",
-  robes: "robes-longues",
-  ensembles: "ensembles",
-};
 
 type ProductRow = {
   id: string;
@@ -59,7 +53,7 @@ function toProduct(row: ProductRow, liveIds: Set<string>): Product {
     slug: row.slug,
     name: row.name,
     price: row.price,
-    category: CATEGORY_FROM_DB[row.category] ?? "robes-longues",
+    category: row.category,
     print: (row.print ?? "wax") as Print,
     liveCode: row.live_code ?? "",
     fabric: row.fabric ?? "",
@@ -100,7 +94,7 @@ export async function getCatalog(): Promise<Catalog> {
   cacheLife("minutes");
 
   const supabase = createPublicClient();
-  const [productsRes, livesRes] = await Promise.all([
+  const [productsRes, livesRes, categoriesRes, zonesRes] = await Promise.all([
     supabase
       .from("products")
       .select(
@@ -114,10 +108,18 @@ export async function getCatalog(): Promise<Catalog> {
       .select("id, title, starts_at, is_on, live_products(product_id, position)")
       .order("starts_at", { ascending: false, nullsFirst: false })
       .returns<LiveRow[]>(),
+    supabase.from("categories").select("slug, label").order("position").order("label").returns<{ slug: string; label: string }[]>(),
+    supabase
+      .from("delivery_zones")
+      .select("name, fee, zone_group")
+      .eq("active", true)
+      .order("position")
+      .returns<{ name: string; fee: number; zone_group: ZoneGroup }[]>(),
   ]);
 
   if (productsRes.error) throw new Error(`Lecture du catalogue impossible : ${productsRes.error.message}`);
   if (livesRes.error) throw new Error(`Lecture des lives impossible : ${livesRes.error.message}`);
+  if (zonesRes.error) throw new Error(`Lecture des zones de livraison impossible : ${zonesRes.error.message}`);
 
   const lives = livesRes.data ?? [];
   const current = lives.find((l) => l.is_on);
@@ -133,5 +135,14 @@ export async function getCatalog(): Promise<Catalog> {
     nextLive: next?.starts_at ? formatLiveDate(next.starts_at) : "Bientôt",
   };
 
-  return { products, live };
+  // Seules les catégories qui ont des tenues en ligne s'affichent dans la boutique.
+  const used = new Set(products.map((p) => p.category));
+  const categories: CategoryInfo[] = (categoriesRes.data ?? [])
+    .filter((c) => used.has(c.slug))
+    .map((c) => ({ id: c.slug, label: c.label }));
+  if (categoriesRes.error) console.error("Lecture des catégories impossible", categoriesRes.error.message);
+
+  const zones: Zone[] = (zonesRes.data ?? []).map((z) => ({ name: z.name, fee: z.fee, group: z.zone_group }));
+
+  return { products, live, categories, zones };
 }

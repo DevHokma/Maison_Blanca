@@ -3,17 +3,14 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Camera, Check, Loader2, Minus, Plus, Star, Trash2, X } from "lucide-react";
-import { PRINTS, SIZES, type Category, type Print, type Size } from "@/lib/catalog";
+import { ArrowLeft, Camera, Check, Loader2, Minus, Plus, Settings2, Star, Trash2, X } from "lucide-react";
+import { PRINTS, SIZES, type Category, type CategoryInfo, type Print, type Size } from "@/lib/catalog";
 import { deleteProduct, saveProduct } from "@/lib/studio-product-actions";
 import { uploadProductPhoto } from "@/lib/upload-photo";
 import type { StudioProduct } from "@/lib/studio-products-server";
 
-const CATEGORY_CHOICES: { id: Category; label: string }[] = [
-  { id: "combinaisons", label: "Combinaisons" },
-  { id: "robes-longues", label: "Robes longues" },
-  { id: "ensembles", label: "Ensembles" },
-];
+/** Choix « Autre » : la vendeuse tape le nom d'une nouvelle catégorie. */
+const NEW_CATEGORY = "__nouvelle__";
 const MAX_PHOTOS = 8;
 
 type Photo = { key: string; id?: string; url: string; uploading?: boolean };
@@ -26,7 +23,7 @@ function looksLikeTikTok(v: string) {
   return /^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(v.trim());
 }
 
-export function ProductForm({ product }: { product?: StudioProduct }) {
+export function ProductForm({ product, categories }: { product?: StudioProduct; categories: CategoryInfo[] }) {
   const editing = Boolean(product);
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
@@ -36,7 +33,8 @@ export function ProductForm({ product }: { product?: StudioProduct }) {
   const [stock, setStock] = useState<Record<Size, number>>(
     () => product?.stock ?? (Object.fromEntries(SIZES.map((s) => [s, 0])) as Record<Size, number>),
   );
-  const [category, setCategory] = useState<Category>(product?.category ?? "combinaisons");
+  const [category, setCategory] = useState<Category>(product?.category ?? categories[0]?.id ?? NEW_CATEGORY);
+  const categoryChoices = [...categories, { id: NEW_CATEGORY, label: "+ Autre" }];
   const [print, setPrint] = useState<Print>(product?.print ?? "wax");
   const [tiktok, setTiktok] = useState(product?.tiktokUrl ?? "");
   const [flags, setFlags] = useState({
@@ -218,7 +216,31 @@ export function ProductForm({ product }: { product?: StudioProduct }) {
           <fieldset data-field="category">
             <legend className={labelCls}>Catégorie</legend>
             <input type="hidden" name="category" value={category} />
-            <Chips choices={CATEGORY_CHOICES} value={category} onChange={setCategory} />
+            <Chips choices={categoryChoices} value={category} onChange={setCategory} />
+            <AnimatePresence initial={false}>
+              {category === NEW_CATEGORY && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                >
+                  <input
+                    name="category_new"
+                    aria-label="Nom de la nouvelle catégorie"
+                    maxLength={30}
+                    autoFocus={categories.length > 0}
+                    placeholder="Nouvelle catégorie (ex : Robes courtes)"
+                    className={field}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <Link
+              href="/studio/reglages#categories"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-studio-muted underline-offset-4 hover:underline"
+            >
+              <Settings2 size={13} /> Renommer ou supprimer des catégories
+            </Link>
           </fieldset>
           <fieldset data-field="print">
             <legend className={labelCls}>Motif</legend>

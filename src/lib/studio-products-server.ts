@@ -26,12 +26,6 @@ export type StudioProduct = {
   palette: [string, string, string];
 };
 
-const CATEGORY_FROM_DB: Record<string, Category> = {
-  combinaisons: "combinaisons",
-  robes: "robes-longues",
-  ensembles: "ensembles",
-};
-
 type Row = {
   id: string;
   slug: string;
@@ -64,7 +58,7 @@ function toStudioProduct(r: Row, liveIds: Set<string>): StudioProduct {
     slug: r.slug,
     name: r.name,
     price: r.price,
-    category: CATEGORY_FROM_DB[r.category] ?? "robes-longues",
+    category: r.category,
     print,
     liveCode: r.live_code ?? "",
     fabric: r.fabric ?? "",

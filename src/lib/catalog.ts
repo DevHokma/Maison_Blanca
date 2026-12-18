@@ -4,13 +4,15 @@
  * client par `useCatalog()` (`components/CatalogProvider.tsx`).
  */
 
+import type { Zone } from "./delivery";
+
 export type Size = "S" | "M" | "L" | "XL" | "2XL" | "3XL" | "4XL";
 export const SIZES: Size[] = ["S", "M", "L", "XL", "2XL", "3XL", "4XL"];
 
-export type Category =
-  | "combinaisons"
-  | "robes-longues"
-  | "ensembles";
+/** Identifiant d'une catégorie (`categories.slug` en base) : la vendeuse crée les siennes. */
+export type Category = string;
+
+export type CategoryInfo = { id: Category; label: string };
 
 export type Print = "wax" | "bogolan" | "tie-dye";
 
@@ -25,13 +27,6 @@ export const PRINT_PALETTE: Record<Print, [string, string, string]> = {
   wax: ["#7a1e3a", "#f6e5de", "#c9a45c"],
   bogolan: ["#5b3a24", "#efe0c8", "#1f1712"],
   "tie-dye": ["#2f4d7a", "#e3ecf7", "#c9a45c"],
-};
-
-/** La base dit « robes », l'interface dit « robes-longues ». */
-export const CATEGORY_TO_DB: Record<Category, string> = {
-  combinaisons: "combinaisons",
-  "robes-longues": "robes",
-  ensembles: "ensembles",
 };
 
 export type BodyType = "fine" | "moyenne" | "ronde" | "grande";
@@ -75,15 +70,14 @@ export type LiveInfo = {
   nextLive: string;
 };
 
-export type Catalog = { products: Product[]; live: LiveInfo };
-
-export const CATEGORIES: { id: Category | "tout" | "nouveautes"; label: string }[] = [
-  { id: "tout", label: "Tout" },
-  { id: "combinaisons", label: "Combinaisons" },
-  { id: "robes-longues", label: "Robes longues" },
-  { id: "ensembles", label: "Ensembles" },
-  { id: "nouveautes", label: "Nouveautés" },
-];
+export type Catalog = {
+  products: Product[];
+  live: LiveInfo;
+  /** Catégories qui ont au moins une tenue en ligne, dans l'ordre choisi par la vendeuse. */
+  categories: CategoryInfo[];
+  /** Zones de livraison actives (table `delivery_zones`). */
+  zones: Zone[];
+};
 
 export function findBySlug(products: Product[], slug: string) {
   return products.find((p) => p.slug === slug);

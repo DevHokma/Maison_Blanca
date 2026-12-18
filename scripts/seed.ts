@@ -9,7 +9,7 @@
  * (mise à jour par slug). Attention : il remet le stock aux valeurs de démo.
  */
 import { createClient } from "@supabase/supabase-js";
-import { SIZES, type Category } from "../src/lib/catalog";
+import { SIZES } from "../src/lib/catalog";
 import { PRODUCTS } from "./seed-data";
 
 process.loadEnvFile(".env.local");
@@ -22,12 +22,6 @@ if (!url || !secret) {
 }
 
 const supabase = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
-
-const CATEGORY_TO_DB: Record<Category, string> = {
-  combinaisons: "combinaisons",
-  "robes-longues": "robes",
-  ensembles: "ensembles",
-};
 
 function fail(step: string, error: { message: string } | null) {
   if (!error) return;
@@ -50,7 +44,7 @@ async function main() {
     slug: p.slug,
     name: p.name,
     price: p.price,
-    category: CATEGORY_TO_DB[p.category],
+    category: p.category,
     print: p.print,
     live_code: p.liveCode,
     fabric: p.fabric,

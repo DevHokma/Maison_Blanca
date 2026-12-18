@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ExternalLink, Loader2, LogOut, MapPin, Phone, Users } from "lucide-react";
+import { ExternalLink, Loader2, LogOut, MapPin, Phone, ReceiptText, Users } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { InstallStudio } from "@/components/InstallStudio";
 import { fcfa } from "@/lib/format";
@@ -12,6 +12,7 @@ import { customerWhatsappLink } from "@/lib/studio-messages";
 import { setLiveOn, setOrderStatus, signOut } from "@/lib/studio-actions";
 import type { StudioDashboard, StudioOrder } from "@/lib/studio-server";
 import type { OrderStatus } from "@/store/shop";
+import { ReceiptSheet } from "./ReceiptSheet";
 
 /* ---------- Onglets et statuts ---------- */
 
@@ -110,7 +111,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
           <Stat label="À confirmer" value={String(data.stats.toConfirm)} />
         </section>
 
-        <nav aria-label="Filtrer les commandes" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <nav aria-label="Filtrer les commandes" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {TABS.map((t) => {
             const active = t.id === tab;
             return (
@@ -246,6 +247,9 @@ function Stat({ label, value, hint, gold }: { label: string; value: string; hint
 function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: string) => void }) {
   const [pending, start] = useTransition();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  // Copie de la commande à l'ouverture : le rechargement automatique ne refait pas l'image.
+  const [receipt, setReceipt] = useState<StudioOrder | null>(null);
+  const hasReceipt = o.status !== "annulee";
   const step = nextStep(o);
   const chip = STATUS_CHIP[o.status];
 
@@ -312,6 +316,11 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
         <Link href={`/suivi/${o.token}`} target="_blank" className="inline-flex items-center gap-1 underline-offset-2 hover:underline">
           <ExternalLink size={12} /> Suivi
         </Link>
+        {hasReceipt && step && (
+          <button type="button" onClick={() => setReceipt(o)} className="inline-flex items-center gap-1 underline-offset-2 hover:underline">
+            <ReceiptText size={12} /> Reçu
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-3 gap-2 pt-1">
@@ -324,6 +333,14 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
           >
             {pending && <Loader2 size={14} className="animate-spin" />}
             {step.label}
+          </button>
+        ) : hasReceipt ? (
+          <button
+            type="button"
+            onClick={() => setReceipt(o)}
+            className="flex items-center justify-center gap-1.5 rounded-full border border-gold/70 py-2.5 text-sm font-bold text-gold"
+          >
+            <ReceiptText size={15} /> Reçu
           </button>
         ) : (
           <span />
@@ -351,6 +368,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
           <span />
         )}
       </div>
+      {receipt && <ReceiptSheet order={receipt} onClose={() => setReceipt(null)} />}
     </motion.article>
   );
 }

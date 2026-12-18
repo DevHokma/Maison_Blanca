@@ -56,7 +56,7 @@ export function ProductsView({ products, liveOn }: { products: StudioProduct[]; 
         />
       </label>
 
-      <nav aria-label="Filtrer les tenues" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Filtrer les tenues" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {FILTERS.map((f) => {
           const active = f.id === filter;
           const count = products.filter(f.test).length;
