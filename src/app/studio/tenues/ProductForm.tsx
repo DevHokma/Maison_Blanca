@@ -320,7 +320,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
               inputMode="url"
               value={tiktok}
               onChange={(e) => setTiktok(e.target.value)}
-              placeholder="https://www.tiktok.com/@blancacollection/video/…"
+              placeholder="https://www.tiktok.com/@blanca_collection/video/…"
               className={field}
             />
           </label>

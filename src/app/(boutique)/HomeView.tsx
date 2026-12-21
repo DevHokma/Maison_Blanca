@@ -9,6 +9,7 @@ import { useCatalog } from "@/components/CatalogProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { PrintArt } from "@/components/PrintArt";
 import { CartButton, LiveBadge, Logo, Reveal } from "@/components/ui";
+import { TIKTOK_URL } from "@/lib/shop-info";
 
 type Filter = string; // « tout », « nouveautes » ou l'identifiant d'une catégorie
 
@@ -173,7 +174,7 @@ export function HomeView() {
             <p className="font-serif text-[17px] font-semibold">{LIVE.nextLive}</p>
           </div>
           <a
-            href="https://www.tiktok.com/@blanca_collection"
+            href={TIKTOK_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full border border-wine px-3 py-2 text-xs font-bold text-wine"

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Raleway, Spline_Sans_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
+import { SHOP_NAME, SHOP_SLOGAN, SITE_URL } from "@/lib/shop-info";
 import "./globals.css";
 
 const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], weight: ["500", "600", "700"] });
@@ -8,10 +9,11 @@ const raleway = Raleway({ variable: "--font-raleway", subsets: ["latin"] });
 const mono = Spline_Sans_Mono({ variable: "--font-spline-mono", subsets: ["latin"], weight: ["500", "600"] });
 
 export const metadata: Metadata = {
-  title: { default: "BLANCA Collection · Pour toutes", template: "%s · BLANCA Collection" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SHOP_NAME} · ${SHOP_SLOGAN}`, template: `%s · ${SHOP_NAME}` },
   description:
     "Combinaisons, robes longues et ensembles en wax, bogolan et tie-dye, du S au 4XL. Vus en live sur TikTok, commandés sur WhatsApp.",
-  applicationName: "BLANCA Collection",
+  applicationName: SHOP_NAME,
 };
 
 export const viewport: Viewport = {

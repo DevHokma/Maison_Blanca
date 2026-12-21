@@ -1,7 +1,9 @@
-# Cadrage : BLANCA Collection
+# Cadrage : Maison Blanca
+
+> Ancien nom : BLANCA Collection, renommée Maison Blanca le 18/12/2026. Domaine : maisonblanca.com. « BLANCA » seul reste le nom court dans les phrases (« BLANCA te répond sur WhatsApp »).
 
 ## Contexte
-- **Cliente** : BLANCA Collection (TikTok `@blanca_collection`), Côte d'Ivoire. Combinaisons, robes longues, ensembles en wax, bogolan, tie-dye. Tailles **S à 4XL** (« Pour toutes »). Prix autour de **14 000 FCFA**.
+- **Cliente** : Maison Blanca (TikTok `@blanca_collection`, pas encore renommé), Côte d'Ivoire. Combinaisons, robes longues, ensembles en wax, bogolan, tie-dye. Tailles **S à 4XL** (« Pour toutes »). Prix autour de **14 000 FCFA**.
 - **Comment elle vend aujourd'hui** : vidéos et lives TikTok où elle porte chaque tenue (ou la présente sur un buste doré), puis les clientes écrivent sur WhatsApp pour commander ou poser des questions.
 - **Problème** : tout passe par des messages WhatsApp un par un, sans catalogue, sans suivi, et les pièces uniques partent dans la confusion pendant les lives.
 

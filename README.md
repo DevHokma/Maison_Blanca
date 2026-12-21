@@ -1,6 +1,6 @@
-# BLANCA Collection : boutique web
+# Maison Blanca : boutique web
 
-Boutique mobile (sans installation) pour **BLANCA Collection** : tenues vues en live TikTok, commandées sur WhatsApp.
+Boutique mobile (sans installation) pour **Maison Blanca** : tenues vues en live TikTok, commandées sur WhatsApp.
 
 Documentation : [CADRAGE](docs/CADRAGE.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [ROADMAP](docs/ROADMAP.md) · [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) · maquettes dans `design/stitch/`.
 

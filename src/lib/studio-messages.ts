@@ -10,7 +10,7 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 /** Message WhatsApp de la vendeuse vers la cliente, selon le statut de la commande. */
 export function customerMessage(o: MessageOrder) {
-  const hi = `Bonjour ${firstName(o.customerName)} 👋 C'est BLANCA Collection.`;
+  const hi = `Bonjour ${firstName(o.customerName)} 👋 C'est Maison Blanca.`;
   const track = `📦 Suivre ta commande : ${trackingUrl(o.token)}`;
   switch (o.status) {
     case "envoyee":
@@ -76,7 +76,7 @@ export function receiptMessage(o: ReceiptOrder) {
     ? `✅ *Payée.* Merci pour ta confiance 💛`
     : `💵 À payer ${o.mode === "retrait" ? "au retrait" : "à la livraison"} : espèces, Wave ou Orange Money (${MOBILE_MONEY_NUMBER}).`;
   return [
-    `🧾 *Reçu BLANCA Collection*`,
+    `🧾 *Reçu Maison Blanca*`,
     `Commande *#${o.code}* · ${o.date}`,
     `Cliente : ${o.customerName} · ${formatPhone(o.phone)}`,
     ``,

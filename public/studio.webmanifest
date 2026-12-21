@@ -2,7 +2,7 @@
   "id": "/studio",
   "name": "BLANCA Studio",
   "short_name": "BLANCA Studio",
-  "description": "Espace vendeuse BLANCA Collection : commandes, live et tenues.",
+  "description": "Espace vendeuse Maison Blanca : commandes, live et tenues.",
   "lang": "fr",
   "start_url": "/studio",
   "scope": "/studio",

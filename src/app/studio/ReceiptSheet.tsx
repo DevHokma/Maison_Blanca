@@ -57,7 +57,7 @@ export function ReceiptSheet({ order: o, onClose }: { order: StudioOrder; onClos
     const file = new File([image.blob], fileName, { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], text: `Reçu de ta commande #${o.code} · BLANCA Collection` });
+        await navigator.share({ files: [file], text: `Reçu de ta commande #${o.code} · Maison Blanca` });
       } catch (e) {
         if ((e as Error).name !== "AbortError") setError("Partage impossible. Envoie le reçu en texte.");
       }

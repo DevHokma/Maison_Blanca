@@ -2,7 +2,7 @@
 
 import { fcfa } from "./format";
 import { formatPhone } from "./pin";
-import { MOBILE_MONEY_NUMBER, trackingUrl } from "./shop-info";
+import { MOBILE_MONEY_NUMBER, SHOP_SLOGAN, trackingUrl } from "./shop-info";
 import { isPaid } from "./studio-messages";
 import type { StudioOrder } from "./studio-server";
 
@@ -65,16 +65,15 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
   ctx.fillStyle = C.wineDeep;
   ctx.fillRect(0, 0, W, 250);
   ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = C.gold;
+  ctx.font = `700 26px ${sans}`;
+  ctx.fillText("M A I S O N", PAD + 4, 72);
   ctx.fillStyle = "#ffffff";
   ctx.font = `700 76px ${serif}`;
-  ctx.fillText("BLANCA", PAD, 130);
-  const blancaW = ctx.measureText("BLANCA ").width;
-  ctx.fillStyle = C.gold;
-  ctx.font = `italic 600 76px ${serif}`;
-  ctx.fillText("Collection", PAD + blancaW, 130);
+  ctx.fillText("BLANCA", PAD, 148);
   ctx.fillStyle = C.pink;
   ctx.font = `600 30px ${sans}`;
-  ctx.fillText("Reçu de commande", PAD, 190);
+  ctx.fillText(`Reçu de commande · ${SHOP_SLOGAN}`, PAD, 204);
 
   let y = 330;
   const right = (text: string, yy: number) => {

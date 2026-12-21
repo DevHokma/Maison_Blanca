@@ -1,8 +1,8 @@
 @AGENTS.md
 
-# BLANCA Collection : règles du projet
+# Maison Blanca : règles du projet
 
-Boutique web mobile (sans installation) pour BLANCA Collection, marque ivoirienne de vêtements femme vendus en live TikTok et commandés sur WhatsApp. Client final : la vendeuse (Studio) et ses clientes (boutique). Projet mené par HokmaLabs.
+Boutique web mobile (sans installation) pour Maison Blanca, marque ivoirienne de vêtements femme vendus en live TikTok et commandés sur WhatsApp. Client final : la vendeuse (Studio) et ses clientes (boutique). Projet mené par HokmaLabs.
 
 Lire avant de coder : `docs/CADRAGE.md` (le quoi et le pourquoi), `docs/ARCHITECTURE.md` (le comment), `docs/ROADMAP.md` (l'ordre), `docs/DESIGN_SYSTEM.md` (le style). Maquettes de référence : `design/stitch/*/code.html`.
 

@@ -45,5 +45,5 @@ export function whatsappLink(text: string, phone = SHOP_WHATSAPP) {
 }
 
 export function shareProductLink(name: string, url: string) {
-  return `https://wa.me/?text=${encodeURIComponent(`Regarde cette tenue BLANCA 😍 ${name}\n${url}`)}`;
+  return `https://wa.me/?text=${encodeURIComponent(`Regarde cette tenue Maison Blanca 😍 ${name}\n${url}`)}`;
 }

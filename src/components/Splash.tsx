@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { SHOP_NAME, SHOP_SLOGAN } from "@/lib/shop-info";
 
 const LETTERS = "BLANCA".split("");
 
@@ -27,7 +28,15 @@ export function Splash() {
           className="fixed inset-0 z-[100] grid place-items-center bg-wine-deep text-ivory [animation:splash-failsafe_0.4s_3s_forwards]"
         >
           <style>{`@keyframes splash-failsafe{to{opacity:0;visibility:hidden}}`}</style>
-          <div className="text-center">
+          <div className="text-center" role="img" aria-label={`${SHOP_NAME} · ${SHOP_SLOGAN}`}>
+            <motion.p
+              className="mb-2 text-xs font-semibold uppercase tracking-[0.6em] text-gold"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4 }}
+            >
+              Maison
+            </motion.p>
             <div className="flex justify-center font-serif text-5xl font-bold tracking-[0.12em]">
               {LETTERS.map((l, i) => (
                 <motion.span
@@ -52,7 +61,7 @@ export function Splash() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.75 }}
             >
-              Collection
+              {SHOP_SLOGAN}
             </motion.p>
           </div>
         </motion.div>

@@ -4,7 +4,7 @@
 
 ---
 
-Tu reprends le projet BLANCA Collection. Lis d'abord `CLAUDE.md`, puis `docs/CADRAGE.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md` et `docs/DESIGN_SYSTEM.md`. Réponds en français, commandes en PowerShell.
+Tu reprends le projet Maison Blanca. Lis d'abord `CLAUDE.md`, puis `docs/CADRAGE.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md` et `docs/DESIGN_SYSTEM.md`. Réponds en français, commandes en PowerShell.
 
 **État** : la boutique client est faite (données de démo dans `src/lib/catalog.ts`). La branche `feat/infos-vendeuse` contient les vraies infos de la vendeuse (WhatsApp, zones de livraison, paiement à la livraison, pas de compte client). Le schéma Supabase est prêt et testé : `supabase/migrations/20261216000000_init.sql`. Je l'ai exécuté dans le SQL Editor et rempli `.env.local` (voir `.env.example`).
 
