@@ -10,6 +10,8 @@ import { ProductCard } from "@/components/ProductCard";
 import { PrintArt } from "@/components/PrintArt";
 import { CartButton, LiveBadge, Logo, Reveal } from "@/components/ui";
 import { TIKTOK_URL } from "@/lib/shop-info";
+import { FORWARD } from "@/components/PageTransition";
+import { useTilt } from "@/lib/use-tilt";
 
 type Filter = string; // « tout », « nouveautes » ou l'identifiant d'une catégorie
 
@@ -23,6 +25,10 @@ export function HomeView() {
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 80]);
   const heroScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.18]);
+  const { rotateX, rotateY } = useTilt(heroRef);
+  // Le tissu glisse un peu à l'opposé de l'inclinaison : effet de profondeur.
+  const heroShiftX = useTransform(rotateY, (v) => v * -2.2);
+  const heroShiftY = useTransform(rotateX, (v) => v * 2.2);
   const live = liveProducts();
   const heroProduct = live[0] ?? PRODUCTS[0];
   if (!heroProduct) return <EmptyShop />;
@@ -39,7 +45,7 @@ export function HomeView() {
   function submitCode(e: React.FormEvent) {
     e.preventDefault();
     const p = findByLiveCode(code);
-    if (p) router.push(`/produit/${p.slug}`);
+    if (p) router.push(`/produit/${p.slug}`, { transitionTypes: FORWARD });
     else setCodeError(true);
   }
 
@@ -111,14 +117,20 @@ export function HomeView() {
 
       {/* Hero : Live du jour */}
       <section className="px-4 pt-4">
-        <div ref={heroRef} className="grain relative h-[460px] overflow-hidden rounded-3xl bg-espresso text-white">
+        <motion.div
+          ref={heroRef}
+          style={{ rotateX, rotateY, transformPerspective: 1000 }}
+          className="grain relative h-[460px] overflow-hidden rounded-3xl bg-espresso text-white shadow-[0_24px_50px_-24px_rgb(34_26_22/0.6)]"
+        >
           <motion.div className="absolute inset-0" style={{ y: heroY, scale: heroScale }}>
-            <motion.div
-              className="h-full w-full"
-              animate={{ scale: [1, 1.06, 1] }}
-              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <PrintArt product={heroProduct} />
+            <motion.div className="absolute inset-0" style={{ x: heroShiftX, y: heroShiftY }}>
+              <motion.div
+                className="h-full w-full"
+                animate={{ scale: [1, 1.06, 1] }}
+                transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <PrintArt product={heroProduct} />
+              </motion.div>
             </motion.div>
           </motion.div>
           <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/40 to-transparent" />
@@ -160,7 +172,7 @@ export function HomeView() {
               </Link>
             </motion.div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Prochain live */}

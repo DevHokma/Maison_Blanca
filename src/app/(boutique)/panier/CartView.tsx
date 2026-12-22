@@ -11,11 +11,14 @@ import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
 import { fcfa, isValidPhoneCI, nowMs } from "@/lib/format";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
 import { placeOrder } from "@/lib/order-actions";
+import { OrderSending } from "@/components/OrderSending";
+import type { Product } from "@/lib/catalog";
 import { type CartItem, type Order, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { PrintArt } from "@/components/PrintArt";
 import { AnimatedPrice } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { BACK } from "@/components/PageTransition";
 
 export function CartView() {
   const router = useRouter();
@@ -36,6 +39,9 @@ export function CartView() {
   const [now, setNow] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  // Tenues montrées dans le sac : copiées au clic, car le panier est vidé avant la fin de l'animation.
+  const [bag, setBag] = useState<Product[]>([]);
   const [orderError, setOrderError] = useState<string | null>(null);
 
   // Horloge pour les réservations de pièces uniques
@@ -84,10 +90,12 @@ export function CartView() {
     // On ouvre l'onglet WhatsApp tout de suite (dans le clic), sinon le navigateur bloque
     // la fenêtre ouverte après l'attente du serveur.
     const win = window.open("", "_blank");
-    win?.document.write(
-      '<p style="font-family:sans-serif;text-align:center;margin-top:40vh;color:#5c0325">Envoi de ta commande à BLANCA…</p>',
-    );
+    win?.document.write(WAITING_PAGE);
+    win?.document.close();
+    setBag(lines.map((l) => l.product));
     setSending(true);
+    // Le sac 3D reste au moins ce temps à l'écran, pour que les tenues aient le temps d'y tomber.
+    const minShow = wait(600 + Math.min(lines.length, 4) * 450);
     let result: Awaited<ReturnType<typeof placeOrder>>;
     try {
       result = await placeOrder({
@@ -97,9 +105,8 @@ export function CartView() {
     } catch {
       result = { ok: false, reason: "erreur", message: "Pas de connexion. Vérifie ton internet puis réessaie." };
     }
-    setSending(false);
-
     if (!result.ok) {
+      setSending(false);
       win?.close();
       setOrderError(result.message);
       return;
@@ -132,14 +139,23 @@ export function CartView() {
       win.location.href = link;
     }
     else window.open(link, "_blank");
+    await minShow;
+    setSent(true);
+    await wait(1300);
     clearCart();
     router.push("/confirmation");
+    // La page panier reste montée en arrière-plan : on remet l'écran d'envoi à zéro.
+    setTimeout(() => {
+      setSending(false);
+      setSent(false);
+    }, 800);
   }
 
   return (
     <main className="pb-40">
+      <OrderSending open={sending} done={sent} products={bag} />
       <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-outline-soft/30 bg-ivory/85 px-4 py-3 backdrop-blur-xl">
-        <Link href="/" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+        <Link href="/" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
           <ArrowLeft size={20} />
         </Link>
         <h1 className="font-serif text-2xl font-semibold">Panier &amp; livraison</h1>
@@ -484,3 +500,13 @@ function EmptyCart() {
     </div>
   );
 }
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+// Page affichée dans l'onglet WhatsApp ouvert d'avance, le temps que la commande parte.
+const WAITING_PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maison Blanca</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 30%,#7a1e3a,#5c0325 50%,#19120e);color:#fff8f6;font-family:Georgia,serif;text-align:center}
+.c{width:64px;height:64px;margin:0 auto 22px;border-radius:50%;background:#5c0325;box-shadow:inset 0 0 0 3px #c9a45c;display:grid;place-items:center;color:#c9a45c;font-size:30px;font-weight:700;animation:s 1.6s ease-in-out infinite}
+@keyframes s{to{transform:rotateY(360deg)}}small{display:block;letter-spacing:.5em;color:#c9a45c;font:600 11px system-ui,sans-serif;margin-bottom:6px}
+h1{margin:0;font-size:34px;letter-spacing:.08em}p{font:15px system-ui,sans-serif;opacity:.85;margin-top:14px}</style></head>
+<body><div><div class="c">B</div><small>MAISON</small><h1>BLANCA</h1><p>On envoie ta commande…<br>WhatsApp s'ouvre dans un instant.</p></div></body></html>`;

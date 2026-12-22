@@ -3,6 +3,7 @@ import { findBySlug } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { fcfa } from "@/lib/format";
 import { ProductView } from "./ProductView";
+import { PageTransition } from "@/components/PageTransition";
 
 export async function generateStaticParams() {
   const { products } = await getCatalog();
@@ -24,5 +25,9 @@ export default async function Page(props: PageProps<"/produit/[slug]">) {
   const { slug } = await props.params;
   const product = findBySlug((await getCatalog()).products, slug);
   if (!product) notFound();
-  return <ProductView slug={product.slug} />;
+  return (
+    <PageTransition>
+      <ProductView slug={product.slug} />
+    </PageTransition>
+  );
 }

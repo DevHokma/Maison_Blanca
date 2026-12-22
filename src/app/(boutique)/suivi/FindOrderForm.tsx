@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Loader2, Search } from "lucide-react";
 import { findOrder } from "@/lib/order-actions";
+import { BACK } from "@/components/PageTransition";
 
 export function FindOrderForm() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export function FindOrderForm() {
   return (
     <main className="px-4 pb-32">
       <header className="sticky top-0 z-30 -mx-4 flex items-center gap-3 border-b border-outline-soft/30 bg-ivory/85 px-4 py-3 backdrop-blur-xl">
-        <Link href="/compte" aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+        <Link href="/compte" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
           <ArrowLeft size={20} />
         </Link>
         <h1 className="font-serif text-2xl font-semibold">Retrouver ma commande</h1>

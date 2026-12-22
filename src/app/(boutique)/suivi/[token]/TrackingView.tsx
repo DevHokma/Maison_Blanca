@@ -12,6 +12,7 @@ import { deliveryPlace, PICKUP_LABEL } from "@/lib/delivery";
 import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
 import { whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { BACK } from "@/components/PageTransition";
 
 const STEPS: { status: Exclude<OrderStatus, "annulee">; label: string; hint: string }[] = [
   { status: "envoyee", label: "Envoyée", hint: "BLANCA a reçu ta commande sur WhatsApp." },
@@ -43,7 +44,7 @@ export function TrackingView({ order }: { order: TrackedOrder }) {
   return (
     <main className="px-4 pb-32">
       <header className="sticky top-0 z-30 -mx-4 flex items-center gap-3 border-b border-outline-soft/30 bg-ivory/85 px-4 py-3 backdrop-blur-xl">
-        <Link href="/" aria-label="Retour à la boutique" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+        <Link href="/" transitionTypes={BACK} aria-label="Retour à la boutique" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
           <ArrowLeft size={20} />
         </Link>
         <h1 className="font-serif text-2xl font-semibold">Suivi de commande</h1>
