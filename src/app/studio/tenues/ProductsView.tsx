@@ -105,7 +105,7 @@ export function ProductsView({ products, liveOn }: { products: StudioProduct[]; 
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-espresso shadow-lg"
+            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-white shadow-lg"
           >
             {error}
           </motion.p>
@@ -163,7 +163,7 @@ function ProductRow({ product: p, liveOn, onError }: { product: StudioProduct; l
           aria-label={p.inLive ? "Retirer du live" : "Mettre dans le live"}
           onClick={() => run(() => setProductInLive(p.id, !p.inLive))}
           className={`flex h-11 w-11 flex-col items-center justify-center rounded-full text-[9px] font-bold ${
-            p.inLive ? (liveOn ? "bg-live text-white" : "bg-live/25 text-white") : "border border-studio-line text-studio-muted"
+            p.inLive ? (liveOn ? "bg-live text-white" : "bg-live/15 text-live") : "border border-studio-line text-studio-muted"
           }`}
         >
           <Radio size={16} />

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
-import { Heart, Home, PlayCircle, ShoppingBag, ReceiptText } from "lucide-react";
+import { Heart, Package, Radio, ShoppingCart, Store } from "lucide-react";
 import { useFly, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { fcfa } from "@/lib/format";
@@ -51,7 +51,7 @@ export function CartButton({ dark = false }: { dark?: boolean }) {
       }`}
     >
       <motion.span key={bump} initial={{ scale: bump ? 1.35 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>
-        <ShoppingBag size={20} strokeWidth={1.8} />
+        <ShoppingCart size={21} strokeWidth={1.6} />
       </motion.span>
       <AnimatePresence>
         {hydrated && count > 0 && (
@@ -73,10 +73,10 @@ export function CartButton({ dark = false }: { dark?: boolean }) {
 
 /* ---------- Barre de navigation basse ---------- */
 const NAV = [
-  { href: "/", label: "Boutique", icon: Home },
-  { href: "/live", label: "Live", icon: PlayCircle },
-  { href: "/panier", label: "Panier", icon: ShoppingBag },
-  { href: "/compte", label: "Commandes", icon: ReceiptText },
+  { href: "/", label: "Boutique", icon: Store },
+  { href: "/live", label: "Live", icon: Radio },
+  { href: "/panier", label: "Panier", icon: ShoppingCart },
+  { href: "/compte", label: "Commandes", icon: Package },
 ];
 
 export function BottomNav() {
@@ -100,8 +100,8 @@ export function BottomNav() {
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}
-              <Icon size={20} strokeWidth={active ? 2.2 : 1.7} className={active ? "text-wine" : "text-muted"} />
-              <span className={`relative text-[11px] font-semibold ${active ? "text-wine" : "text-muted"}`}>{label}</span>
+              <Icon size={22} strokeWidth={active ? 1.9 : 1.4} className={`relative ${active ? "text-wine" : "text-espresso/70"}`} />
+              <span className={`relative text-[11px] ${active ? "font-bold text-wine" : "font-medium text-espresso/70"}`}>{label}</span>
             </Link>
           );
         })}

@@ -9,11 +9,11 @@ export const metadata: Metadata = {
   manifest: "/studio.webmanifest",
   applicationName: "BLANCA Studio",
   appleWebApp: { capable: true, title: "BLANCA Studio", statusBarStyle: "black" },
-  icons: { icon: "/studio-icons/blanca-studio-192.png", apple: "/studio-icons/blanca-studio-apple-180.png" },
+  icons: { icon: "/studio-icons/blanca-studio-clair-192.png", apple: "/studio-icons/blanca-studio-clair-apple-180.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121212",
+  themeColor: "#f7f7f6",
 };
 
 // Espace vendeuse : mode sombre « Dark Espresso Studio », sans la navigation de la boutique.

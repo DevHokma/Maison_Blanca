@@ -80,7 +80,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 |---|---|
 | `src/app/layout.tsx` | Coquille commune (polices, `Providers`) |
 | `src/app/(boutique)/` | Toutes les pages clientes, avec leur layout (catalogue, barre du bas). Le groupe ne change pas les URL |
-| `src/app/studio/` | Studio vendeuse en noir et blanc doux (couleurs `studio-*` de `globals.css`) : `/studio/connexion`, `/studio/nouveau-pin`, `/studio` (tableau de bord), `/studio/admin` (super admin) |
+| `src/app/studio/` | Studio vendeuse sur fond blanc, texte noir (couleurs `studio-*` de `globals.css`) : `/studio/connexion`, `/studio/nouveau-pin`, `/studio` (tableau de bord), `/studio/admin` (super admin) |
 | `src/proxy.ts` | Sur `/studio/*` seulement : rafraîchit la session Supabase et renvoie vers la connexion |
 | `src/lib/supabase/server.ts` | Client serveur avec la session de la vendeuse (cookies, RLS `is_seller()`) |
 | `src/lib/studio-server.ts` | `getSeller` / `requireSeller` / `requireAdmin` (table `sellers` : actif, rôle, PIN provisoire), `getStudioDashboard()` |
@@ -93,7 +93,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 | `src/app/studio/tenues/` | Liste (`ProductsView`), fiche partagée ajout/modification (`ProductForm`) |
 | `src/lib/studio-products-server.ts`, `studio-product-actions.ts` | Lecture des tenues (brouillons compris) ; `saveProduct`, `setPublished`, `setProductInLive`, `deleteProduct` |
 | `src/lib/upload-photo.ts` | Réduit la photo sur le téléphone puis l'envoie dans le bucket `product-images` (session de la vendeuse) |
-| `public/studio.webmanifest`, `public/studio-sw.js`, `public/studio-icons/blanca-studio-*.png` | App installable du Studio ; le service worker ne met rien en cache (écran hors connexion seulement) |
+| `public/studio.webmanifest`, `public/studio-sw.js`, `public/studio-icons/blanca-studio-clair-*.png` | App installable du Studio ; le service worker ne met rien en cache (écran hors connexion seulement) |
 | `next.config.ts` | En-têtes de sécurité (anti-iframe, nosniff, HSTS…) |
 | `scripts/create-admin.ts` | Crée le tout premier compte super admin (PIN saisi au clavier) |
 | `src/app/studio/reglages/` | Réglages : zones de livraison et catégories |

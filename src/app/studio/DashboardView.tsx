@@ -157,7 +157,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-espresso shadow-lg"
+            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-white shadow-lg"
           >
             {error}
           </motion.p>
@@ -359,7 +359,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
             disabled={pending}
             onClick={cancel}
             className={`rounded-full py-2.5 text-sm font-semibold transition-colors disabled:opacity-70 ${
-              confirmCancel ? "bg-studio-error text-espresso" : "border border-studio-line bg-studio-high text-studio-text"
+              confirmCancel ? "bg-studio-error text-white" : "border border-studio-line bg-studio-high text-studio-text"
             }`}
           >
             {confirmCancel ? "Sûre ?" : "Annuler"}
