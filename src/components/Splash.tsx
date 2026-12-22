@@ -48,19 +48,17 @@ export function Splash() {
           </div>
 
           <div className="absolute inset-0 grid place-items-center">
-            <div className="sp-halo absolute h-72 w-72 rounded-full bg-[radial-gradient(circle,rgb(201_164_92/0.35),transparent_65%)]" aria-hidden />
             <div className="relative text-center" role="img" aria-label={SHOP_NAME}>
-              <p className="sp-fade mb-3 text-xs font-semibold uppercase tracking-[0.7em] text-gold [animation-delay:0.95s]">
+              <p className="sp-fade mb-3 text-sm font-semibold text-white/70 [animation-delay:0.95s]">
                 Maison
               </p>
-              <div className="sp-logo flex justify-center font-serif text-[56px] font-bold leading-none tracking-[0.1em]">
+              <div className="sp-logo wordmark flex justify-center text-[52px] leading-none">
                 {LETTERS.map((l, i) => (
                   <span key={i} className="sp-letter" style={{ "--i": i } as React.CSSProperties}>
                     {l}
                   </span>
                 ))}
               </div>
-              <div className="sp-line mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent" />
             </div>
           </div>
         </motion.div>

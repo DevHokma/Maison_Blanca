@@ -55,7 +55,7 @@ export function LiveFeed() {
     return (
       <main className="fixed inset-0 mx-auto grid max-w-md place-items-center bg-espresso-deep px-8 text-center text-white">
         <div>
-          <h1 className="font-serif text-2xl font-semibold">Pas de live en ce moment</h1>
+          <h1 className="font-serif text-2xl font-extrabold">Pas de live en ce moment</h1>
           <p className="mt-2 text-sm text-white/75">Prochain live : {LIVE.nextLive}. En attendant, toutes les tenues sont dans la boutique.</p>
           <Link href="/" className="mt-6 inline-block rounded-full bg-wine px-6 py-3.5 font-bold">
             Voir la boutique
@@ -74,7 +74,7 @@ export function LiveFeed() {
         </Link>
         <div className="flex items-center gap-2">
           <LiveBadge label={LIVE.label.replace("Live du ", "").toUpperCase()} />
-          <span className="tabular rounded-full border border-white/20 bg-black/30 px-2.5 py-1 font-mono text-[11px] font-semibold backdrop-blur">
+          <span className="tabular rounded-full border border-white/20 bg-black/30 px-2.5 py-1 tabular text-[11px] font-semibold backdrop-blur">
             {index + 1} / {items.length}
           </span>
         </div>
@@ -247,7 +247,7 @@ function Slide({
           </Line>
           <Line>
             <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
-              <span className="rounded-md bg-gold px-2 py-0.5 font-mono text-espresso">CODE {product.liveCode}</span>
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 tabular text-white backdrop-blur-sm">Code {product.liveCode}</span>
               {badge && <span className="text-wine-soft">{badge}</span>}
               <span className="text-white/75">Tailles {sizeRange(product)}</span>
             </div>

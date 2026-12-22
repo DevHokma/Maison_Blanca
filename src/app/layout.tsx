@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Raleway, Spline_Sans_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { SHOP_NAME, SHOP_SLOGAN, SITE_URL } from "@/lib/shop-info";
 import "./globals.css";
 
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], weight: ["500", "600", "700"] });
-const raleway = Raleway({ variable: "--font-raleway", subsets: ["latin"] });
-const mono = Spline_Sans_Mono({ variable: "--font-spline-mono", subsets: ["latin"], weight: ["500", "600"] });
+// Une seule famille, Archivo : large et grasse pour la marque et les titres, normale pour le texte.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#5c0325",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -29,7 +28,7 @@ export const viewport: Viewport = {
 // Coquille commune à la boutique (groupe « (boutique) ») et au Studio (/studio).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${playfair.variable} ${raleway.variable} ${mono.variable} antialiased`}>
+    <html lang="fr" className={`${archivo.variable} antialiased`}>
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
       </body>

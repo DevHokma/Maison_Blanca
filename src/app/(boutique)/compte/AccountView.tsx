@@ -14,9 +14,9 @@ import { CartButton, Logo } from "@/components/ui";
 import { FORWARD } from "@/components/PageTransition";
 
 const STATUS: Record<Order["status"], { label: string; cls: string }> = {
-  envoyee: { label: "Envoyée", cls: "bg-blush text-wine" },
-  confirmee: { label: "Confirmée", cls: "bg-surface-high text-terracotta-deep" },
-  en_route: { label: "En route", cls: "bg-gold text-espresso" },
+  envoyee: { label: "Envoyée", cls: "bg-wine-soft text-wine" },
+  confirmee: { label: "Confirmée", cls: "bg-surface-high text-espresso" },
+  en_route: { label: "En route", cls: "bg-espresso text-white" },
   livree: { label: "Livrée", cls: "bg-whatsapp text-white" },
   annulee: { label: "Annulée", cls: "bg-surface-highest text-muted" },
 };
@@ -63,11 +63,11 @@ export function AccountView() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-4 rounded-3xl border border-outline-soft/50 bg-white p-4"
+            className="flex items-center gap-4 rounded-[20px] bg-surface p-4"
           >
-            <div className="grid h-14 w-14 place-items-center rounded-full bg-wine-deep font-serif text-xl font-bold text-white">{initials}</div>
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-espresso text-lg font-bold text-white">{initials}</div>
             <div className="min-w-0">
-              <p className="font-serif text-2xl font-semibold leading-tight">{name}</p>
+              <p className="font-serif text-2xl font-extrabold leading-tight">{name}</p>
               <p className="text-sm text-muted">
                 Pas besoin de compte : tes commandes sont gardées sur ce téléphone.
               </p>
@@ -83,7 +83,7 @@ export function AccountView() {
               ] as const
             ).map(([id, label]) => (
               <button key={id} onClick={() => setTab(id)} className="relative rounded-full py-3 text-sm font-bold">
-                {tab === id && <motion.span layoutId="acc-tab" className="absolute inset-0 rounded-full bg-wine-deep" />}
+                {tab === id && <motion.span layoutId="acc-tab" className="absolute inset-0 rounded-full bg-espresso" />}
                 <span className={`relative ${tab === id ? "text-white" : "text-espresso"}`}>{label}</span>
               </button>
             ))}
@@ -101,42 +101,36 @@ export function AccountView() {
                 {orders.length === 0 && (
                   <li className="py-12 text-center text-sm text-muted">
                     Aucune commande pour l&apos;instant.{" "}
-                    <Link href="/live" className="font-bold text-wine underline">
+                    <Link href="/live" className="font-bold text-espresso underline">
                       Voir le live
                     </Link>
                   </li>
                 )}
-                {orders.map((o, i) => (
-                  <motion.li
-                    key={o.id + o.createdAt}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    className="relative rounded-2xl border border-outline-soft/50 bg-white p-4"
-                  >
+                {orders.map((o) => (
+                  <li key={o.id + o.createdAt} className="relative rounded-[20px] bg-surface p-4">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-sm font-semibold">#{o.id}</span>
+                      <span className="tabular text-sm font-semibold">Commande {o.id}</span>
                       <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[o.status].cls}`}>{STATUS[o.status].label}</span>
                     </div>
                     <p className="mt-2 text-[15px]">{o.lines.map((l) => `${l.name} (${l.size})`).join(" + ")}</p>
                     <div className="mt-2 flex items-center justify-between text-xs text-muted">
                       <span>{new Date(o.createdAt).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}</span>
-                      <span className="tabular text-sm font-bold text-wine">{fcfa(o.total)}</span>
+                      <span className="tabular text-sm font-bold text-espresso">{fcfa(o.total)}</span>
                     </div>
                     {o.trackingToken && (
                       <Link
                         href={`/suivi/${o.trackingToken}`}
-                        className="mt-3 flex items-center justify-between border-t border-outline-soft/50 pt-3 text-[13px] font-bold text-wine after:absolute after:inset-0"
+                        className="mt-3 flex items-center justify-between border-t border-outline-soft/50 pt-3 text-[13px] font-bold text-espresso after:absolute after:inset-0"
                       >
                         Suivre ma commande <ChevronRight size={16} />
                       </Link>
                     )}
-                  </motion.li>
+                  </li>
                 ))}
                 <li>
                   <Link
                     href="/suivi"
-                    className="flex items-center justify-center gap-2 rounded-full border border-outline-soft py-3 text-[13px] font-bold text-espresso"
+                    className="flex items-center justify-center gap-2 rounded-full bg-surface py-3.5 text-[13px] font-bold text-espresso"
                   >
                     <Search size={16} /> Retrouver une commande
                   </Link>

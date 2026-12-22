@@ -20,7 +20,7 @@ export default function AdminPage() {
         </Link>
         <div className="leading-none">
           <p className="font-serif text-[22px] font-bold">Comptes du Studio</p>
-          <p className="mt-1 text-xs text-studio-muted">Super admin · HokmaLabs</p>
+          <p className="mt-1 text-xs text-studio-muted">Super admin, HokmaLabs</p>
         </div>
       </header>
       <Suspense fallback={<div className="m-4 h-64 animate-pulse rounded-2xl bg-studio-card" />}>

@@ -138,9 +138,9 @@ export function NewOrderAlert({ orders }: { orders: StudioOrder[] }) {
                 <ShoppingBag size={18} className="text-white" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold">Nouvelle commande · {o.code}</span>
+                <span className="block text-sm font-bold">Nouvelle commande {o.code}</span>
                 <span className="block truncate text-xs opacity-80">
-                  {o.customerName} · {fcfa(o.total)} · {o.place}
+                  {o.customerName}, {fcfa(o.total)}, {o.place}
                 </span>
               </span>
             </motion.button>

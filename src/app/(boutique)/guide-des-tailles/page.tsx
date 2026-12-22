@@ -21,15 +21,15 @@ export default function Page() {
     <PageTransition>
       <main className="px-4 pb-16">
         <header className="flex items-center gap-3 py-3">
-          <Link href="/" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+          <Link href="/" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full bg-surface">
             <ArrowLeft size={20} />
           </Link>
-          <h1 className="font-serif text-2xl font-semibold">Guide des tailles</h1>
+          <h1 className="font-serif text-2xl font-extrabold">Guide des tailles</h1>
         </header>
         <p className="mt-2 text-sm text-muted">Mesures du corps en centimètres. Entre deux tailles ? Prends la plus grande, nos coupes sont fluides.</p>
-        <div className="mt-5 overflow-hidden rounded-2xl border border-outline-soft/60 bg-white">
+        <div className="mt-5 overflow-hidden rounded-[20px] bg-surface">
           <table className="tabular w-full text-sm">
-            <thead className="bg-wine-deep text-white">
+            <thead className="bg-espresso text-white">
               <tr>
                 {["Taille", "Poitrine", "Taille", "Hanches"].map((h, i) => (
                   <th key={i} className="px-3 py-3 text-left font-bold">
@@ -42,7 +42,7 @@ export default function Page() {
               {ROWS.map((r) => (
                 <tr key={r[0]} className="border-t border-outline-soft/40 even:bg-surface-low">
                   {r.map((c, i) => (
-                    <td key={i} className={`px-3 py-3 ${i === 0 ? "font-mono font-semibold text-wine" : ""}`}>
+                    <td key={i} className={`px-3 py-3 ${i === 0 ? "tabular font-semibold" : ""}`}>
                       {c}
                     </td>
                   ))}

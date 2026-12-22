@@ -26,7 +26,7 @@ async function Greeting() {
   const first = seller.name.split(" ")[0];
   return (
     <>
-      <h1 className="mt-6 font-serif text-2xl font-semibold">Bienvenue {first} 👋</h1>
+      <h1 className="mt-6 font-serif text-2xl font-extrabold">Bienvenue {first} 👋</h1>
       <p className="mt-2 text-sm text-studio-muted">
         {seller.mustChangePin
           ? "Ton code actuel est provisoire. Choisis ton propre code à 6 chiffres : c'est lui qui t'ouvrira le Studio."

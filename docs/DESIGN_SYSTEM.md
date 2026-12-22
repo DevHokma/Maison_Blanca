@@ -1,185 +1,53 @@
 ---
-name: "Maison Blanca — Editorial Mobile Commerce"
-description: "An ultra-modern, editorial mobile-first fashion design system for Maison Blanca, blending luxury magazine warmth with fast TikTok-to-WhatsApp commerce."
+name: "Maison Blanca, boutique mobile"
+description: "Design system de la boutique Maison Blanca : fond blanc, encre noire, une seule couleur de marque (bordeaux), Archivo en largeur variable."
 ---
 
 ## Overview
 
-Maison Blanca is an inclusive Ivorian women's fashion house ("Pour toutes", sizes S to 4XL) selling long jumpsuits, maxi dresses, and two-piece sets in wax, bogolan, and tie-dye prints. Customers discover outfits on TikTok Lives and tap a link to land directly in a fast, no-install mobile web app that feels like a curated fashion editorial paired with the immediacy of a vertical video feed.
+Maison Blanca is an inclusive Ivorian women's fashion house ("Pour toutes", sizes S to 4XL) selling long jumpsuits, maxi dresses, and two-piece sets in wax, bogolan, and tie-dye prints. Customers discover outfits on TikTok Lives and tap a link to land directly in a fast, no-install mobile web app.
 
-The customer storefront uses a warm, sun-drenched **Light Editorial** aesthetic—ivory surfaces, deep espresso typography, burgundy wine primary actions, terracotta print accents, and brushed gold details. The seller back-office studio uses a clean **white background, black text** mode (tokens `studio-*` in `globals.css`: `#f7f7f6` page, white `#ffffff` cards, `#111111` text and primary buttons, light grey `#e2e2df` lines; WhatsApp green, Live red and error red `#b3261e` kept for meaning). Bottom menus use thin outline icons (lucide, stroke 1.4, 1.9 when active) with the label underneath. Chosen by the client on 22/12/2026, replacing the soft black and white dark mode and the former Dark Espresso palette.
+**Direction since 22/12/2026 (branch `feat/refonte-design`)**: the client asked to remove everything that makes the app look generated ("vibe codé"): outlined cards, ornamental serif plus gold, uppercase tracked labels, "A · B" strings, mono labels, decorative glows and staggered fade-ups. The reference is a clean black-and-white grotesk checkout (video 2). The new rules:
+
+- **The fabrics are the colour.** The UI is white, grey and ink so the wax, bogolan and tie-dye prints carry the page.
+- **One brand accent.** Wine `#6b0f2e` only signals something: unique piece, low stock, current tracking step, favourite, cart count. WhatsApp green only on WhatsApp actions. Live red only on the live dot.
+- **Filled shapes, no outlines.** Blocks are `bg-surface` grey fills with large radii; buttons are black pills; selected states use ink (`bg-espresso`) or a 2px ink ring.
+- **One typeface, two widths.** Archivo everywhere; titles and the BLANCA wordmark use its wide axis (`font-stretch` 118 to 125%) and heavy weights.
+- **Restrained motion.** Three orchestrated moments (opening, page turn, order bag) plus feedback that answers a tap. No looping decoration.
+
+The seller Studio keeps its white background, black text mode (tokens `studio-*` in `globals.css`) and inherits Archivo automatically.
 
 ## Colors
 
-The palette pairs BLANCA's signature **Wine Burgundy** (`#7A1E3A`) with warm **Ivory** (`#FFF8F6`) and **Deep Espresso** (`#221A16`) for high-contrast editorial legibility. **Terracotta** (`#A33D17`) echoes handcrafted bogolan and wax dyes, while **Warm Gold** (`#C9A45C`) references boutique display busts. Semantic **WhatsApp Green** and **Live Crimson** are reserved strictly for order dispatch and live broadcast indicators.
-
 ```yaml
 colors:
-  wine: "#7A1E3A"
-  terracotta: "#C4552D"
-  gold: "#C9A45C"
-  on-gold: "#1E1612"
-  whatsapp: "#157A3F"
-  on-whatsapp: "#FFFFFF"
-  live: "#C41E2E"
-  on-live: "#FFFFFF"
-  light:
-    primary: "#5C0325"
-    on-primary: "#FFFFFF"
-    primary-container: "#7A1E3A"
-    on-primary-container: "#FF8AA4"
-    secondary: "#A33D17"
-    on-secondary: "#FFFFFF"
-    secondary-container: "#FC7F53"
-    on-secondary-container: "#6C1E00"
-    tertiary: "#3A2800"
-    on-tertiary: "#FFFFFF"
-    tertiary-container: "#563D00"
-    on-tertiary-container: "#CEA860"
-    error: "#BA1A1A"
-    on-error: "#FFFFFF"
-    error-container: "#FFDAD6"
-    on-error-container: "#93000A"
-    background: "#FFF8F6"
-    on-background: "#221A16"
-    surface: "#FFF8F6"
-    surface-dim: "#E7D7D0"
-    surface-bright: "#FFF8F6"
-    surface-container-lowest: "#FFFFFF"
-    surface-container-low: "#FFF1EB"
-    surface-container: "#FBEAE3"
-    surface-container-high: "#F6E5DE"
-    surface-container-highest: "#F0DFD8"
-    on-surface: "#221A16"
-    surface-variant: "#F8DCDF"
-    on-surface-variant: "#554245"
-    outline: "#887175"
-    outline-variant: "#DBC0C4"
-    inverse-surface: "#382E2A"
-    inverse-on-surface: "#FEEDE6"
-    inverse-primary: "#FFB1C0"
-  dark:
-    primary: "#FFB1C0"
-    on-primary: "#630929"
-    primary-container: "#7A1E3A"
-    on-primary-container: "#FF8AA4"
-    secondary: "#FFB59D"
-    on-secondary: "#5D1900"
-    secondary-container: "#832600"
-    on-secondary-container: "#FF9B7A"
-    tertiary: "#E8C176"
-    on-tertiary: "#412D00"
-    tertiary-container: "#563D00"
-    on-tertiary-container: "#CEA860"
-    error: "#FFB4AB"
-    on-error: "#690005"
-    error-container: "#93000A"
-    on-error-container: "#FFDAD6"
-    background: "#19120E"
-    on-background: "#F0DFD8"
-    surface: "#19120E"
-    surface-dim: "#19120E"
-    surface-bright: "#413732"
-    surface-container-lowest: "#140D09"
-    surface-container-low: "#221A16"
-    surface-container: "#261E1A"
-    surface-container-high: "#312824"
-    surface-container-highest: "#3C332E"
-    on-surface: "#F0DFD8"
-    surface-variant: "#554245"
-    on-surface-variant: "#DBC0C4"
-    outline: "#A38B8E"
-    outline-variant: "#554245"
-    inverse-surface: "#F0DFD8"
-    inverse-on-surface: "#382E2A"
-    inverse-primary: "#A03B56"
+  ivory: "#ffffff"          # page background (name kept for compatibility)
+  espresso: "#1b1612"       # ink: text, primary buttons, selected states
+  espresso-deep: "#120e0b"
+  surface-low: "#f7f5f3"
+  surface: "#f2f0ed"        # filled blocks, inputs, secondary buttons
+  surface-high: "#ebe8e4"
+  surface-highest: "#e3dfda"
+  muted: "#6f6862"          # secondary text
+  outline: "#9d958e"
+  outline-soft: "#e6e2dd"   # hairline dividers inside a block only
+  wine: "#6b0f2e"           # single brand accent, used for meaning
+  wine-soft: "#f3e3e8"      # tinted pill background (e.g. reservation)
+  gold: "#c9a45c"           # only inside the wax art (splash panels, prints)
+  whatsapp: "#157a3f"
+  live: "#d7263d"
 ```
 
 ## Typography
 
-**Playfair Display** brings high-contrast couture serif elegance to collection titles, product names, and editorial hero callouts. **Raleway** handles all functional UI, prices, size pills, and form labels with clean geometric clarity, while **Spline Sans Mono** anchors live codes (`R12`), order numbers (`#A1023`), and reservation timers (`14:32`) with tabular precision.
+**Archivo** (variable, `wdth` 62 to 125) loaded with `next/font/google` (`--font-archivo`). `font-serif`, `font-sans` and `font-mono` all map to it so older class names keep working:
 
-```yaml
-typography:
-  display-lg:
-    fontFamily: "Playfair Display"
-    fontSize: 40px
-    fontWeight: 700
-    lineHeight: 44px
-    letterSpacing: -0.5px
-  display-lg-mobile:
-    fontFamily: "Playfair Display"
-    fontSize: 30px
-    fontWeight: 700
-    lineHeight: 34px
-    letterSpacing: -0.25px
-  headline-lg:
-    fontFamily: "Playfair Display"
-    fontSize: 28px
-    fontWeight: 600
-    lineHeight: 34px
-    letterSpacing: -0.2px
-  headline-md:
-    fontFamily: "Playfair Display"
-    fontSize: 22px
-    fontWeight: 600
-    lineHeight: 28px
-    letterSpacing: 0px
-  title-lg:
-    fontFamily: "Raleway"
-    fontSize: 18px
-    fontWeight: 700
-    lineHeight: 24px
-    letterSpacing: 0px
-  title-md:
-    fontFamily: "Raleway"
-    fontSize: 15px
-    fontWeight: 700
-    lineHeight: 20px
-    letterSpacing: 0.1px
-  body-lg:
-    fontFamily: "Raleway"
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 24px
-    letterSpacing: 0.1px
-  body-md:
-    fontFamily: "Raleway"
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 20px
-    letterSpacing: 0.15px
-  label-lg:
-    fontFamily: "Raleway"
-    fontSize: 14px
-    fontWeight: 700
-    lineHeight: 20px
-    letterSpacing: 0.2px
-  label-md:
-    fontFamily: "Raleway"
-    fontSize: 12px
-    fontWeight: 600
-    lineHeight: 16px
-    letterSpacing: 0.3px
-  label-sm:
-    fontFamily: "Raleway"
-    fontSize: 11px
-    fontWeight: 600
-    lineHeight: 14px
-    letterSpacing: 0.4px
-  mono-md:
-    fontFamily: "Spline Sans Mono"
-    fontSize: 13px
-    fontWeight: 600
-    lineHeight: 18px
-    letterSpacing: 0.4px
-  mono-sm:
-    fontFamily: "Spline Sans Mono"
-    fontSize: 11px
-    fontWeight: 600
-    lineHeight: 14px
-    letterSpacing: 0.5px
-```
+- `.font-serif`: titles, `font-stretch: 118%`, weight 700 to 800, tracking -0.015em.
+- `.wordmark`: BLANCA, `font-stretch: 125%`, weight 800. "Maison" sits before it, small and muted, on the same baseline.
+- body: `font-stretch: 100%`, 15px, weight 400 to 600.
+- `.tabular`: prices, codes, order numbers (tabular figures, no monospace face).
+
+Share images (`src/lib/og.tsx`) use static Archivo WOFF files in `src/assets/fonts/` (expanded 800 and regular 500). The receipt image (`receipt-image.ts`) draws with Archivo through the canvas.
 
 ## Layout & Spacing
 
@@ -198,28 +66,18 @@ spacing:
 
 ## Elevation & Depth
 
-Hierarchy relies on **Tonal Surface Layering** (`surface` → `surface-container-low` → `surface-container`) paired with **Glassmorphism** (`backdrop-blur-md` with translucent surface fills) for sticky top headers, floating TikTok badges, and bottom checkout bars. Hairline borders use `outline-variant` at low opacity rather than heavy drop shadows. Over full-bleed photography, a bottom-up espresso scrim ensures effortless text legibility.
+Hierarchy comes from tonal fills (white page, `surface` blocks, `surface-high` for nested parts), not from borders or shadows. Only floating elements get a soft shadow: the bottom bar, the product buy bar and sheets. Translucent white (`bg-white/90` with blur) is used for buttons over photos and the sticky bars. Over full-bleed photography, a bottom-up ink scrim keeps text legible.
 
 ## Shapes
 
-Generous, tactile curves define the brand's warmth: `24px` (`xl`) for editorial hero cards, product look cards, and studio containers; `16px` (`lg`) for secondary cards and video thumbnails; `12px` (`md`) for form inputs and thumbnails; and `9999px` (`full`) for category chips, size pills, model avatars, and primary CTAs.
-
-```yaml
-rounded:
-  sm: 8px
-  DEFAULT: 12px
-  md: 12px
-  lg: 16px
-  xl: 24px
-  full: 9999px
-```
+Radii follow hierarchy: `28px` for the hero and the buy bar, `20 to 24px` for photo cards and blocks, `14 to 16px` for inputs and size tiles, `9999px` for buttons, chips and avatars. Cards never get an outline.
 
 ## Motion & Micro-interaction
 
-Motion feels fluid and editorial—never jittery. Taps on size pills, model avatars, and heart icons respond within `120ms`. Full-screen Live snap transitions and drawer reveals decelerate smoothly over `280ms`. Pulsing is strictly reserved for the active `LIVE` broadcast indicator; shimmer loading is used only on AI try-on generation placeholders. Respect `prefers-reduced-motion` and animate only `transform` and `opacity`.
+Motion feels fluid and editorial—never jittery. Taps on size pills, model avatars, and heart icons respond within `120ms`. Full-screen Live snap transitions and drawer reveals decelerate smoothly over `280ms`. Pulsing is strictly reserved for the active live indicator; shimmer is only used on loading skeletons. No staggered fade-up on lists, no rotating glows, no confetti, no grain overlay. Respect `prefers-reduced-motion` and animate only `transform` and `opacity`.
 
 Immersive layer (added 22/12/2026, CSS 3D only, no WebGL, so it stays smooth on entry-level Android):
-- **Opening (`Splash`)**: once per visit, a ring of wax/bogolan fabric panels spins in 3D and flies toward the camera, then the BLANCA letters flip up in relief (2.7 s, tap to skip).
+- **Opening (`Splash`)**: once per visit, on an ink background, a ring of wax/bogolan fabric panels spins in 3D and flies toward the camera, then the BLANCA wordmark letters flip up (2.7 s, tap to skip).
 - **Page transitions (`PageTransition` + `<ViewTransition>`)**: links tagged `nav-forward` turn the page in 3D to the left, `nav-back` to the right; bottom tabs use a recede/rise crossfade. The bottom bar is anchored (`bottom-nav`).
 - **Hero tilt (`useTilt`)**: the Live card follows the phone's gyroscope (Android) or the mouse, ±7°.
 - **Order sending (`OrderSending`)**: full-screen 3D Maison Blanca shopping bag; cart outfits drop into it one by one, then a green scalloped seal pops. The pre-opened WhatsApp tab shows a branded waiting screen.
@@ -244,9 +102,10 @@ motion:
 
 ## Voice & Content Strategy
 
-All UI copy is written in warm, natural **Ivorian-friendly French**—confident, welcoming, and direct ("Pour toutes", "Complète ton look", "BLANCA te répond sur WhatsApp").
+All UI copy is written in warm, natural **Ivorian-friendly French**—confident, welcoming, and direct ("Pour toutes", "Va bien avec", "BLANCA te répond sur WhatsApp").
 
-- **Capitalisation:** Sentence case across headings, buttons, and chips; uppercase reserved only for short mono badges (`LIVE`, `R12`, `S–4XL`).
+- **Capitalisation:** Sentence case everywhere, no tracked uppercase labels. Live codes keep their own form (`R12`).
+- **Separators:** write sentences or use commas (`Taille M, code R12`), never `A · B` strings.
 - **Numbers & Currency:** Always format prices with a space thousand-separator followed by `FCFA` (e.g., `14 000 FCFA`) using `tabular-nums`. Phone numbers use `+225` Ivory Coast formatting.
 - **Action Labels:** Verb-first, outcome-clear labels (`Ajouter au panier`, `Voir la vidéo sur TikTok`, `Envoyer ma commande sur WhatsApp`).
 - **Trust & Scarcity:** Keep stock signals factual (`Pièce unique`, `Plus que 2`, `Réservé pour toi 14:32`).

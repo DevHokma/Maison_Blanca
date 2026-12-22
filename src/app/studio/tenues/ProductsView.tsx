@@ -141,12 +141,12 @@ function ProductRow({ product: p, liveOn, onError }: { product: StudioProduct; l
         <div className="flex min-w-0 flex-col gap-1 py-0.5">
           <p className="truncate font-semibold leading-tight">{p.name}</p>
           <p className="text-sm">
-            {p.liveCode && <span className="font-mono font-semibold text-studio-text">{p.liveCode} · </span>}
+            {p.liveCode && <span className="font-mono font-semibold text-studio-text">{p.liveCode}, </span>}
             <span className="tabular">{fcfa(p.price)}</span>
           </p>
           <p className={`text-xs ${stock === 0 ? "font-semibold text-studio-error" : "text-studio-muted"}`}>
-            {stock === 0 ? "Épuisée" : `${stock} en stock · ${sizes.length === 1 ? sizes[0] : `${sizes[0]}–${sizes[sizes.length - 1]}`}`}
-            {p.uniquePiece && " · pièce unique"}
+            {stock === 0 ? "Épuisée" : `${stock} en stock, ${sizes.length === 1 ? sizes[0] : `${sizes[0]}–${sizes[sizes.length - 1]}`}`}
+            {p.uniquePiece && ", pièce unique"}
           </p>
           <div className="mt-auto flex flex-wrap gap-1.5">
             {!p.published && <span className="rounded-full bg-studio-highest px-2 py-0.5 text-[11px] font-semibold">Brouillon</span>}

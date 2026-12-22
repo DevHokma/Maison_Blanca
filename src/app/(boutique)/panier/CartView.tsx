@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertCircle, ArrowLeft, ChevronDown, Loader2, Minus, Plus, ShieldCheck, Store, Timer, Trash2, Truck } from "lucide-react";
+import { AlertCircle, ArrowLeft, ChevronDown, Loader2, Minus, Plus, ShieldCheck, ShoppingBag, Store, Timer, Trash2, Truck } from "lucide-react";
 import { useCatalog } from "@/components/CatalogProvider";
 import { EXPEDITION, ZONE_GROUPS, deliveryFee, deliveryPlace } from "@/lib/delivery";
 import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
@@ -154,11 +154,13 @@ export function CartView() {
   return (
     <main className="pb-40">
       <OrderSending open={sending} done={sent} products={bag} />
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-outline-soft/30 bg-ivory/85 px-4 py-3 backdrop-blur-xl">
-        <Link href="/" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-white/90 px-4 py-3 backdrop-blur-xl">
+        <Link href="/" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full bg-surface">
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="font-serif text-2xl font-semibold">Panier &amp; livraison</h1>
+        <h1 className="font-serif text-[24px] font-extrabold">
+          Panier{hydrated && count > 0 && <span className="tabular ml-2 text-[15px] font-semibold text-muted">{count}</span>}
+        </h1>
       </header>
 
       {hydrated && lines.length === 0 ? (
@@ -171,7 +173,7 @@ export function CartView() {
           </AnimatePresence>
 
           {/* Articles */}
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-2 divide-y divide-surface-high">
             <AnimatePresence initial={false}>
               {lines.map(({ item, product }) => (
                 <CartLine
@@ -190,7 +192,7 @@ export function CartView() {
           </ul>
 
           {/* Mode de réception */}
-          <h2 className="mb-3 mt-7 font-bold">Mode de réception</h2>
+          <h2 className="mb-3 mt-8 text-[17px] font-bold">Réception</h2>
           <div className="grid grid-cols-2 gap-3">
             {(
               [
@@ -205,23 +207,24 @@ export function CartView() {
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setCustomer({ mode: m.id })}
-                  className={`relative rounded-2xl border-2 p-3 text-left transition-colors ${
-                    active ? "border-wine bg-blush" : "border-outline-soft/60 bg-white"
+                  aria-pressed={active}
+                  className={`relative rounded-[18px] bg-surface p-3.5 text-left transition-shadow ${
+                    active ? "ring-2 ring-espresso" : ""
                   }`}
                 >
                   <div className="flex items-start justify-between">
-                    <m.icon size={20} className={active ? "text-wine" : "text-muted"} />
-                    <span className="tabular text-[11px] font-bold text-muted">{customer.mode === "livraison" || m.id === "retrait" ? m.price : ""}</span>
+                    <m.icon size={20} className={active ? "text-espresso" : "text-muted"} />
+                    <span className="tabular text-[12px] font-semibold text-muted">{customer.mode === "livraison" || m.id === "retrait" ? m.price : ""}</span>
                   </div>
-                  <p className="mt-2 font-bold">{m.title}</p>
-                  <p className="text-xs text-muted">{m.sub}</p>
+                  <p className="mt-2.5 font-bold">{m.title}</p>
+                  <p className="text-[13px] text-muted">{m.sub}</p>
                 </motion.button>
               );
             })}
           </div>
 
           {/* Coordonnées */}
-          <h2 className="mb-3 mt-7 font-bold">Tes coordonnées</h2>
+          <h2 className="mb-3 mt-8 text-[17px] font-bold">Tes coordonnées</h2>
           <div className="space-y-4">
             <Field id="name" label="Nom complet" error={errors.name}>
               <input
@@ -229,13 +232,13 @@ export function CartView() {
                 value={customer.name}
                 onChange={(e) => setCustomer({ name: e.target.value })}
                 autoComplete="name"
-                placeholder="Ex : Awa Touré"
+                placeholder="Awa Touré"
                 className="input"
               />
             </Field>
             <Field id="phone" label="Téléphone WhatsApp" error={errors.phone}>
               <div className="flex">
-                <span className="grid place-items-center rounded-l-xl border border-r-0 border-outline-soft bg-surface-low px-3 text-sm font-semibold text-muted">
+                <span className="tabular grid place-items-center rounded-l-[14px] bg-surface-high px-3 text-[15px] font-semibold text-muted">
                   +225
                 </span>
                 <input
@@ -269,7 +272,7 @@ export function CartView() {
                           <optgroup key={g} label={ZONE_GROUPS[g]}>
                             {zones.filter((c) => c.group === g).map((c) => (
                               <option key={c.name} value={c.name}>
-                                {c.name} · {fcfa(c.fee)}
+                                {c.name} ({fcfa(c.fee)})
                               </option>
                             ))}
                           </optgroup>
@@ -284,18 +287,18 @@ export function CartView() {
                         id="f-city"
                         value={customer.city ?? ""}
                         onChange={(e) => setCustomer({ city: e.target.value })}
-                        placeholder="Ex : Yamoussoukro, Daloa, Bouaké…"
+                        placeholder="Yamoussoukro, Daloa, Bouaké…"
                         autoComplete="address-level2"
                         className="input"
                       />
                     </Field>
                   )}
-                  <Field id="landmark" label="Quartier / repère" error={errors.landmark}>
+                  <Field id="landmark" label="Quartier et repère" error={errors.landmark}>
                     <input
                       id="f-landmark"
                       value={customer.landmark}
                       onChange={(e) => setCustomer({ landmark: e.target.value })}
-                      placeholder="Ex : Angré 8e tranche, près de la pharmacie"
+                      placeholder="Angré 8e tranche, près de la pharmacie"
                       className="input"
                     />
                   </Field>
@@ -305,21 +308,23 @@ export function CartView() {
           </div>
 
           {/* Totaux */}
-          <div className="mt-7 rounded-2xl border border-outline-soft/50 bg-surface-low p-4">
+          <div className="mt-8 rounded-[22px] bg-surface p-4">
             <Row label={`Sous-total (${count} tenue${count > 1 ? "s" : ""})`} value={<AnimatedPrice value={subtotal} />} />
             {customer.mode === "livraison" && <Row label={`Livraison (${deliveryPlace(customer.commune, customer.city)})`} value={<AnimatedPrice value={fee} />} />}
-            <div className="my-3 h-px bg-outline-soft/60" />
+            <div className="my-3 h-px bg-surface-highest" />
             <div className="flex items-baseline justify-between">
               <span className="font-bold">Total à payer</span>
-              <AnimatedPrice value={total} className="text-2xl font-bold text-wine" />
+              <AnimatedPrice value={total} className="text-[24px] font-extrabold" />
             </div>
-            <p className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-muted">
-              <ShieldCheck size={14} className="mt-px shrink-0 text-wine" /> {PAYMENT_TEXT}
+          </div>
+          <div className="mt-4 space-y-1.5 px-1 text-[13px] text-muted">
+            <p className="flex items-start gap-2">
+              <ShieldCheck size={15} className="mt-px shrink-0 text-espresso" /> {PAYMENT_TEXT}
             </p>
-            <p className="mt-1.5 pl-5 text-xs text-muted">{POLICY_TEXT}</p>
-            <p className="mt-1.5 pl-5 text-xs text-muted">
+            <p className="pl-[23px]">{POLICY_TEXT}</p>
+            <p className="pl-[23px]">
               Tes coordonnées servent seulement à te livrer.{" "}
-              <Link href="/confidentialite" className="font-semibold underline underline-offset-2">
+              <Link href="/confidentialite" className="font-semibold text-espresso underline underline-offset-2">
                 En savoir plus
               </Link>
             </p>
@@ -329,7 +334,7 @@ export function CartView() {
 
       {/* Bouton d'envoi */}
       {hydrated && lines.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-gradient-to-t from-ivory via-ivory/95 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-6">
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-6">
           <AnimatePresence>
             {orderError && (
               <motion.p
@@ -337,7 +342,7 @@ export function CartView() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
-                className="mb-3 flex items-start gap-2 rounded-2xl bg-live px-4 py-3 text-[13px] font-semibold text-white shadow-lg"
+                className="mb-3 flex items-start gap-2 rounded-2xl bg-live px-4 py-3 text-[13px] font-semibold text-white"
               >
                 <AlertCircle size={18} className="mt-px shrink-0" /> {orderError}
               </motion.p>
@@ -349,7 +354,7 @@ export function CartView() {
             disabled={sending}
             aria-busy={sending}
             whileTap={{ scale: 0.97 }}
-            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp py-4 text-[15px] font-bold text-white shadow-lg shadow-whatsapp/30 disabled:opacity-80"
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-whatsapp py-4 text-[15px] font-bold text-white disabled:opacity-80"
           >
             {sending ? (
               <>
@@ -364,7 +369,7 @@ export function CartView() {
         </div>
       )}
 
-      <style>{`.input{width:100%;border-radius:.75rem;border:1px solid var(--color-outline-soft);background:#fff;padding:.85rem 1rem;font-size:16px;outline:none;transition:border-color .15s}.input:focus{border-color:var(--color-wine);box-shadow:0 0 0 3px rgb(122 30 58 / .12)}`}</style>
+      <style>{`.input{width:100%;border-radius:14px;border:0;background:var(--color-surface);padding:.95rem 1rem;font-size:16px;outline:none;transition:box-shadow .15s}.input::placeholder{color:var(--color-outline)}.input:focus{box-shadow:0 0 0 1.5px var(--color-espresso)}`}</style>
     </main>
   );
 }
@@ -394,10 +399,10 @@ function CartLine({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -120, transition: { duration: 0.25 } }}
-      className="relative"
+      className="relative py-3"
     >
       {/* Glisser vers la gauche pour supprimer */}
-      <div className="absolute inset-0 flex items-center justify-end rounded-2xl bg-live pr-5 text-white">
+      <div className="absolute inset-y-3 inset-x-0 flex items-center justify-end rounded-2xl bg-live pr-5 text-white">
         <Trash2 size={20} />
       </div>
       <motion.div
@@ -405,26 +410,26 @@ function CartLine({
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={{ left: 0.5, right: 0 }}
         onDragEnd={(_, i) => i.offset.x < -90 && onRemove()}
-        className="relative flex gap-3 rounded-2xl border border-outline-soft/50 bg-white p-3"
+        className="relative flex gap-3.5 bg-white"
       >
-        <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-surface">{art}</div>
+        <div className="h-[108px] w-[84px] shrink-0 overflow-hidden rounded-2xl bg-surface">{art}</div>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-serif text-[15px] font-semibold leading-tight">{name}</h3>
+            <h3 className="text-[15px] font-semibold leading-snug">{name}</h3>
             <button onClick={onRemove} aria-label={`Retirer ${name}`} className="-mr-1 -mt-1 p-1 text-muted">
               <Trash2 size={17} />
             </button>
           </div>
-          <p className="mt-0.5 text-xs text-muted">
-            Taille {item.size} · Code {liveCode}
-            {unique && " · Pièce unique"}
+          <p className="mt-0.5 text-[13px] text-muted">
+            Taille {item.size}, code {liveCode}
+            {unique && <span className="mt-0.5 block font-semibold text-wine">Pièce unique</span>}
           </p>
           <div className="mt-auto flex items-center justify-between">
-            <span className="tabular font-bold text-wine">{fcfa(price * item.qty)}</span>
+            <span className="tabular text-[15px] font-bold">{fcfa(price * item.qty)}</span>
             {unique ? (
-              <span className="font-mono text-xs font-semibold text-muted">Qté 1</span>
+              <span className="tabular text-[13px] text-muted">Quantité 1</span>
             ) : (
-              <div className="flex items-center gap-1 rounded-full border border-outline-soft">
+              <div className="flex items-center gap-1 rounded-full bg-surface">
                 <button onClick={() => onQty(item.qty - 1)} aria-label="Diminuer" className="grid h-8 w-8 place-items-center">
                   <Minus size={14} />
                 </button>
@@ -454,12 +459,12 @@ function ReservationPill({ until, now }: { until: number; now: number }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       className={`mt-4 flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-colors ${
-        urgent ? "bg-live text-white" : "bg-blush text-wine-deep"
+        urgent ? "bg-live text-white" : "bg-wine-soft text-wine"
       }`}
     >
       <Timer size={16} className={urgent ? "animate-live-pulse" : ""} />
       Pièce unique réservée pour toi
-      <span className="tabular ml-auto font-mono">
+      <span className="tabular ml-auto">
         {String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}
       </span>
     </motion.div>
@@ -469,18 +474,18 @@ function ReservationPill({ until, now }: { until: number; now: number }) {
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
     <motion.div animate={error ? { x: [0, -6, 6, -3, 3, 0] } : { x: 0 }} transition={{ duration: 0.35 }}>
-      <label htmlFor={`f-${id}`} className="mb-1.5 block text-[13px] font-semibold">
+      <label htmlFor={`f-${id}`} className="mb-1.5 block text-[13px] font-medium text-muted">
         {label}
       </label>
       {children}
-      {error && <p className="mt-1 text-xs font-semibold text-live">{error}</p>}
+      {error && <p className="mt-1.5 text-[13px] font-medium text-live">{error}</p>}
     </motion.div>
   );
 }
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between py-1 text-sm text-muted">
+    <div className="flex items-center justify-between py-1 text-[14px] text-muted">
       <span>{label}</span>
       <span className="font-semibold text-espresso">{value}</span>
     </div>
@@ -490,18 +495,13 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 function EmptyCart() {
   return (
     <div className="px-8 py-24 text-center">
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0, rotate: -8 }}
-        animate={{ scale: 1, opacity: 1, rotate: 0 }}
-        transition={{ type: "spring", stiffness: 260, damping: 18 }}
-        className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-blush text-3xl"
-      >
-        👗
-      </motion.div>
-      <h2 className="mt-5 font-serif text-2xl font-semibold">Ton panier est vide</h2>
-      <p className="mt-2 text-sm text-muted">Découvre les tenues du live et ajoute tes coups de cœur.</p>
-      <Link href="/live" className="mt-6 inline-block rounded-full bg-wine-deep px-6 py-3.5 font-bold text-white">
-        Voir le Live du jour
+      <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-surface">
+        <ShoppingBag size={30} strokeWidth={1.5} />
+      </div>
+      <h2 className="mt-5 font-serif text-[24px] font-extrabold">Ton panier est vide</h2>
+      <p className="mt-2 text-[15px] text-muted">Ajoute une tenue depuis le live ou la boutique.</p>
+      <Link href="/live" className="mt-6 inline-block rounded-full bg-espresso px-6 py-4 font-bold text-white">
+        Voir les tenues du live
       </Link>
     </div>
   );
@@ -511,8 +511,8 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 // Page affichée dans l'onglet WhatsApp ouvert d'avance, le temps que la commande parte.
 const WAITING_PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maison Blanca</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 30%,#7a1e3a,#5c0325 50%,#19120e);color:#fff8f6;font-family:Georgia,serif;text-align:center}
-.c{width:64px;height:64px;margin:0 auto 22px;border-radius:50%;background:#5c0325;box-shadow:inset 0 0 0 3px #c9a45c;display:grid;place-items:center;color:#c9a45c;font-size:30px;font-weight:700;animation:s 1.6s ease-in-out infinite}
-@keyframes s{to{transform:rotateY(360deg)}}small{display:block;letter-spacing:.5em;color:#c9a45c;font:600 11px system-ui,sans-serif;margin-bottom:6px}
-h1{margin:0;font-size:34px;letter-spacing:.08em}p{font:15px system-ui,sans-serif;opacity:.85;margin-top:14px}</style></head>
-<body><div><div class="c">B</div><small>MAISON</small><h1>BLANCA</h1><p>On envoie ta commande…<br>WhatsApp s'ouvre dans un instant.</p></div></body></html>`;
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1b1612;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+.w{font-weight:800;font-size:38px;font-stretch:125%;letter-spacing:.02em;margin:0}small{display:block;font-size:14px;color:#b8b0a9;margin-bottom:4px}
+p{font-size:15px;color:#d8d2cc;margin:18px 0 0;line-height:1.5}i{display:inline-block;width:7px;height:7px;margin:22px 4px 0;border-radius:50%;background:#fff;animation:d 1.1s ease-in-out infinite}
+i:nth-child(2){animation-delay:.15s}i:nth-child(3){animation-delay:.3s}@keyframes d{0%,100%{opacity:.25}40%{opacity:1}}</style></head>
+<body><div><small>Maison</small><h1 class="w">BLANCA</h1><p>On envoie ta commande.<br>WhatsApp s'ouvre dans un instant.</p><div><i></i><i></i><i></i></div></div></body></html>`;

@@ -8,16 +8,15 @@ import type { StudioOrder } from "./studio-server";
 
 // Couleurs du design system (globals.css) : le canvas ne lit pas les variables CSS.
 const C = {
-  ivory: "#fff8f6",
-  surface: "#fff1eb",
-  wineDeep: "#5c0325",
-  wine: "#7a1e3a",
-  gold: "#c9a45c",
-  espresso: "#221a16",
-  muted: "#554245",
-  line: "#dbc0c4",
+  ivory: "#ffffff",
+  surface: "#f2f0ed",
+  wineDeep: "#6b0f2e",
+  wine: "#6b0f2e",
+  espresso: "#1b1612",
+  muted: "#6f6862",
+  line: "#e6e2dd",
   green: "#157a3f",
-  pink: "#ffb1c0",
+  soft: "#b8b0a9",
 };
 
 const W = 1080;
@@ -42,9 +41,9 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
  * Tout se fait sur le téléphone : rien n'est envoyé au serveur.
  */
 export async function receiptImage(o: StudioOrder): Promise<Blob> {
-  const serif = fontFamily("--font-playfair", "Georgia, serif");
-  const sans = fontFamily("--font-raleway", "system-ui, sans-serif");
-  const mono = fontFamily("--font-spline-mono", "ui-monospace, monospace");
+  const serif = fontFamily("--font-archivo", "system-ui, sans-serif");
+  const sans = fontFamily("--font-archivo", "system-ui, sans-serif");
+  const mono = fontFamily("--font-archivo", "system-ui, sans-serif");
   await Promise.all([
     document.fonts.load(`700 64px ${serif}`),
     document.fonts.load(`600 30px ${sans}`),
@@ -62,18 +61,20 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
   ctx.fillRect(0, 0, W, canvas.height);
 
   // En-tête
-  ctx.fillStyle = C.wineDeep;
+  ctx.fillStyle = C.espresso;
   ctx.fillRect(0, 0, W, 250);
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = C.gold;
-  ctx.font = `700 26px ${sans}`;
-  ctx.fillText("M A I S O N", PAD + 4, 72);
+  ctx.fontStretch = "expanded";
+  ctx.fillStyle = C.soft;
+  ctx.font = `600 26px ${sans}`;
+  ctx.fillText("Maison", PAD + 2, 78);
   ctx.fillStyle = "#ffffff";
-  ctx.font = `700 76px ${serif}`;
-  ctx.fillText("BLANCA", PAD, 148);
-  ctx.fillStyle = C.pink;
-  ctx.font = `600 30px ${sans}`;
-  ctx.fillText("Reçu de commande", PAD, 204);
+  ctx.font = `800 80px ${serif}`;
+  ctx.fillText("BLANCA", PAD, 152);
+  ctx.fontStretch = "normal";
+  ctx.fillStyle = C.soft;
+  ctx.font = `500 30px ${sans}`;
+  ctx.fillText("Reçu de commande", PAD, 206);
 
   let y = 330;
   const right = (text: string, yy: number) => {
@@ -83,8 +84,8 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
   };
   const label = (text: string, yy: number) => {
     ctx.fillStyle = C.muted;
-    ctx.font = `600 24px ${sans}`;
-    ctx.fillText(text.toUpperCase(), PAD, yy);
+    ctx.font = `500 26px ${sans}`;
+    ctx.fillText(text, PAD, yy);
   };
   const divider = (yy: number) => {
     ctx.strokeStyle = C.line;
@@ -123,7 +124,7 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
   y += 46;
   ctx.fillStyle = C.espresso;
   ctx.font = `600 32px ${sans}`;
-  const where = o.mode === "retrait" ? "Retrait en boutique" : o.landmark ? `${o.place} · ${o.landmark}` : o.place;
+  const where = o.mode === "retrait" ? "Retrait en boutique" : o.landmark ? `${o.place}, ${o.landmark}` : o.place;
   ctx.fillText(fit(ctx, where, W - 2 * PAD), PAD, y);
 
   y += 50;
@@ -141,7 +142,7 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
     y += 42;
     ctx.fillStyle = C.muted;
     ctx.font = `500 26px ${sans}`;
-    ctx.fillText([l.liveCode, `Taille ${l.size}`, l.qty > 1 ? `${fcfa(l.price)} l'unité` : null].filter(Boolean).join(" · "), PAD, y);
+    ctx.fillText([l.liveCode, `Taille ${l.size}`, l.qty > 1 ? `${fcfa(l.price)} l'unité` : null].filter(Boolean).join(", "), PAD, y);
     y += 70;
   }
 
@@ -167,24 +168,24 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
   ctx.fillStyle = C.espresso;
   ctx.font = `700 38px ${sans}`;
   ctx.fillText("Total", PAD, y);
-  ctx.fillStyle = C.wine;
-  ctx.font = `700 60px ${serif}`;
+  ctx.fillStyle = C.espresso;
+  ctx.font = `800 58px ${serif}`;
   right(fcfa(o.total), y + 4);
 
   // Paiement
   y += 70;
   const paid = isPaid(o);
-  const badge = paid ? "Payée · merci !" : o.mode === "retrait" ? "À payer au retrait" : "À payer à la livraison";
+  const badge = paid ? "Payée, merci" : o.mode === "retrait" ? "À payer au retrait" : "À payer à la livraison";
   ctx.font = `700 30px ${sans}`;
   const bw = ctx.measureText(badge).width + 64;
   ctx.fillStyle = paid ? C.green : C.surface;
-  ctx.strokeStyle = paid ? C.green : C.gold;
+  ctx.strokeStyle = paid ? C.green : C.surface;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(PAD, y, bw, 70, 35);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = paid ? "#ffffff" : C.wineDeep;
+  ctx.fillStyle = paid ? "#ffffff" : C.espresso;
   ctx.textBaseline = "middle";
   ctx.fillText(badge, PAD + 32, y + 36);
   ctx.textBaseline = "alphabetic";
@@ -201,10 +202,10 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
   ctx.fillStyle = C.surface;
   ctx.fillRect(0, y - 10, W, 230);
   y += 70;
-  ctx.fillStyle = C.wineDeep;
-  ctx.font = `italic 600 36px ${serif}`;
+  ctx.fillStyle = C.espresso;
+  ctx.font = `600 34px ${sans}`;
   ctx.textAlign = "center";
-  ctx.fillText("Merci pour ta confiance ! À très vite en live sur TikTok.", W / 2, y, W - 2 * PAD);
+  ctx.fillText("Merci pour ta confiance. À très vite en live sur TikTok.", W / 2, y, W - 2 * PAD);
   y += 56;
   ctx.fillStyle = C.muted;
   ctx.font = `500 24px ${sans}`;

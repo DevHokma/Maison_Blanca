@@ -73,9 +73,8 @@ export function OrderSending({ open, done, products }: { open: boolean; done: bo
                   ))}
 
                   <div className="bag-face bag-front flex flex-col items-center justify-center">
-                    <span className="text-[8px] font-bold uppercase tracking-[0.5em] text-gold">Maison</span>
-                    <span className="font-serif text-[26px] font-bold leading-none tracking-[0.08em] text-wine-deep">BLANCA</span>
-                    <span className="mt-2 h-px w-14 bg-gold/70" />
+                    <span className="text-[9px] font-semibold text-muted">Maison</span>
+                    <span className="wordmark text-[24px] leading-none text-espresso">BLANCA</span>
                   </div>
                   <div className="bag-handle" style={{ transform: "translateZ(22px)" }} />
                 </div>

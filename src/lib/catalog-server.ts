@@ -69,7 +69,7 @@ function toProduct(row: ProductRow, liveIds: Set<string>): Product {
   };
 }
 
-/** « Samedi · 20h » ou « Samedi · 20h30 » (heure d'Abidjan = UTC). */
+/** « Samedi à 20h » ou « Samedi à 20h30 » (heure d'Abidjan = UTC). */
 function formatLiveDate(iso: string) {
   const parts = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
@@ -81,7 +81,7 @@ function formatLiveDate(iso: string) {
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   const day = get("weekday");
   const min = get("minute");
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${Number(get("hour"))}h${min === "00" ? "" : min}`;
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)} à ${Number(get("hour"))}h${min === "00" ? "" : min}`;
 }
 
 /**

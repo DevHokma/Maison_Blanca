@@ -2,26 +2,28 @@
 
 /* Design tokens issus du design system Stitch « BLANCA Collection » (marque renommée Maison Blanca) */
 @theme {
-  --color-wine: #7a1e3a;
-  --color-wine-deep: #5c0325;
-  --color-wine-soft: #ff8aa4;
-  --color-terracotta: #c4552d;
-  --color-terracotta-deep: #a33d17;
+  /* Maison Blanca, refonte du 22/12/2026 : blanc, encre, gris pleins ; le bordeaux est la seule couleur
+     de marque (sélection, favoris, onglet actif). Les tissus des photos apportent la couleur. */
+  --color-wine: #6b0f2e;
+  --color-wine-deep: #520a22;
+  --color-wine-soft: #f3e3e8;
+  --color-terracotta: #6b0f2e;
+  --color-terracotta-deep: #6b0f2e;
   --color-gold: #c9a45c;
   --color-whatsapp: #157a3f;
-  --color-live: #c41e2e;
+  --color-live: #d7263d;
 
-  --color-ivory: #fff8f6;
-  --color-espresso: #221a16;
-  --color-espresso-deep: #19120e;
-  --color-surface-low: #fff1eb;
-  --color-surface: #fbeae3;
-  --color-surface-high: #f6e5de;
-  --color-surface-highest: #f0dfd8;
-  --color-muted: #554245;
-  --color-outline: #887175;
-  --color-outline-soft: #dbc0c4;
-  --color-blush: #f8dcdf;
+  --color-ivory: #ffffff;
+  --color-espresso: #1b1612;
+  --color-espresso-deep: #120e0b;
+  --color-surface-low: #f7f5f3;
+  --color-surface: #f2f0ed;
+  --color-surface-high: #ebe8e4;
+  --color-surface-highest: #e3dfda;
+  --color-muted: #6f6862;
+  --color-outline: #9d958e;
+  --color-outline-soft: #e6e2dd;
+  --color-blush: #f3e3e8;
 
   /* Studio vendeuse : fond blanc, texte noir (choisi par la cliente le 22/12/2026) */
   --color-studio: #f7f7f6;
@@ -37,16 +39,16 @@
   --color-studio-accent: #111111;
   --color-studio-on-accent: #ffffff;
 
-  --font-serif: var(--font-playfair), Georgia, serif;
-  --font-sans: var(--font-raleway), system-ui, sans-serif;
-  --font-mono: var(--font-spline-mono), ui-monospace, monospace;
+  /* « font-serif » = Archivo large (titres, marque) ; « font-mono » n'est plus utilisé que pour des chiffres. */
+  --font-serif: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-archivo), system-ui, sans-serif;
 
   --ease-editorial: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
 
   --animate-live-pulse: live-pulse 1.6s ease-in-out infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
-  --animate-glow-spin: glow-spin 4s linear infinite;
 
   @keyframes live-pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
@@ -56,15 +58,6 @@
     from { background-position: -200% 0; }
     to { background-position: 200% 0; }
   }
-  @keyframes glow-spin {
-    to { --glow-angle: 360deg; }
-  }
-}
-
-@property --glow-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
 }
 
 html {
@@ -77,43 +70,27 @@ body {
   color: var(--color-espresso);
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 0;
+  font-stretch: 100%;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Grain léger façon papier magazine */
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.08;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+/* Titres et marque : Archivo élargie, serrée */
+.font-serif {
+  font-stretch: 118%;
+  letter-spacing: -0.015em;
 }
-
-/* Lueur tournante autour de la carte vidéo TikTok */
-.tiktok-glow {
-  position: relative;
-  isolation: isolate;
+.font-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
-.tiktok-glow::before {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  z-index: -1;
-  background: conic-gradient(
-    from var(--glow-angle),
-    transparent 0deg,
-    var(--color-wine) 60deg,
-    var(--color-gold) 120deg,
-    transparent 180deg,
-    transparent 360deg
-  );
-  animation: var(--animate-glow-spin);
+.wordmark {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .shimmer {
@@ -201,9 +178,7 @@ body {
 
 /* ---------- Écran d'ouverture 3D ---------- */
 .sp-bg {
-  background:
-    radial-gradient(60% 45% at 50% 42%, rgb(201 164 92 / 0.22), transparent 70%),
-    radial-gradient(120% 90% at 50% 30%, var(--color-wine) 0%, var(--color-wine-deep) 45%, var(--color-espresso-deep) 100%);
+  background: var(--color-espresso);
 }
 .sp-stage {
   perspective: 900px;
@@ -222,7 +197,7 @@ body {
   height: 168px;
   margin: -84px 0 0 -58px;
   border-radius: 18px;
-  box-shadow: inset 0 0 0 1.5px rgb(201 164 92 / 0.55), 0 20px 40px -10px rgb(0 0 0 / 0.5);
+  box-shadow: 0 20px 40px -10px rgb(0 0 0 / 0.5);
   transform: rotateY(var(--a)) translateZ(235px);
   animation: sp-panel 2.5s linear both;
 }
@@ -259,21 +234,6 @@ body {
 }
 @keyframes sp-fade {
   from { opacity: 0; transform: translateY(6px); }
-}
-.sp-line {
-  transform-origin: 50% 50%;
-  animation: sp-line 0.7s cubic-bezier(0.2, 0, 0, 1) 1.6s both;
-}
-@keyframes sp-line {
-  from { transform: scaleX(0); }
-}
-.sp-halo {
-  animation: sp-halo 2.6s ease-in-out 0.9s both;
-}
-@keyframes sp-halo {
-  0% { opacity: 0; transform: scale(0.6); }
-  50% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0.7; transform: scale(1.1); }
 }
 
 /* ---------- Chargement : pièce « B » qui tourne en 3D ---------- */
@@ -406,9 +366,6 @@ body {
   0% { transform: translate3d(-30px, 20px, 0) rotateX(20deg) rotateY(-30deg) rotateZ(-8deg); }
   50% { transform: translate3d(40px, -30px, 60px) rotateX(-25deg) rotateY(35deg) rotateZ(10deg); }
   100% { transform: translate3d(-30px, 20px, 0) rotateX(20deg) rotateY(-30deg) rotateZ(-8deg); }
-}
-.text-3d {
-  text-shadow: 0 1px 0 #e8d2d6, 0 2px 0 #dfc2c8, 0 3px 0 #d6b2b9, 0 4px 0 #cda2ab, 0 5px 0 #c4929d, 0 14px 24px rgb(92 3 37 / 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {

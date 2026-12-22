@@ -14,7 +14,7 @@ export default async function Image() {
     (await photoAsPng(first?.photo ?? first?.images?.moyenne, 470, 630)) ??
     waxPattern(first?.palette ?? ["#5c0325", "#c9a45c", "#fff8f6"], 470, 630);
   return new ImageResponse(
-    <OgCard visual={visual} kicker="Vu en live sur TikTok" title="Tenues wax, bogolan et tie-dye" subtitle="Du S au 4XL · livraison à Abidjan" />,
+    <OgCard visual={visual} kicker="Vu en live sur TikTok" title="Tenues wax, bogolan et tie-dye" subtitle="Du S au 4XL, livraison à Abidjan" />,
     { ...size, fonts: await ogFonts() },
   );
 }
