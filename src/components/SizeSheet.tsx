@@ -29,24 +29,20 @@ export function SizePills({
             disabled={disabled}
             whileTap={disabled ? undefined : { scale: 0.88 }}
             onClick={() => onChange(s)}
-            className={`relative h-12 min-w-12 rounded-full border px-3 text-sm font-bold transition-colors duration-150 ${
-              disabled
-                ? "border-outline-soft/50 bg-surface-high text-outline line-through"
-                : active
-                  ? "border-wine-deep text-white"
-                  : "border-outline-soft bg-white text-espresso"
+            className={`tabular relative h-12 min-w-14 rounded-2xl px-3 text-[15px] font-bold transition-colors duration-150 ${
+              disabled ? "bg-surface-low text-outline line-through" : active ? "text-white" : "bg-surface text-espresso"
             }`}
           >
             {active && (
               <motion.span
                 layoutId={`size-${product.slug}`}
-                className="absolute inset-0 rounded-full bg-wine-deep"
+                className="absolute inset-0 rounded-2xl bg-espresso"
                 transition={{ type: "spring", stiffness: 500, damping: 34 }}
               />
             )}
             <span className="relative">{s}</span>
             {!disabled && left === 1 && !product.uniquePiece && (
-              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-terracotta" />
+              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-wine" />
             )}
           </motion.button>
         );
@@ -99,9 +95,9 @@ export function SizeSheet({
             <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-outline-soft" />
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-mono text-xs font-semibold text-terracotta-deep">CODE {product.liveCode}</p>
-                <h3 className="font-serif text-xl font-semibold">{product.name}</h3>
-                <p className="tabular mt-0.5 font-bold text-wine">{fcfa(product.price)}</p>
+                <p className="tabular text-xs font-semibold text-muted">Code {product.liveCode}</p>
+                <h3 className="font-serif text-xl font-bold">{product.name}</h3>
+                <p className="tabular mt-0.5 font-bold">{fcfa(product.price)}</p>
               </div>
               <button onClick={onClose} aria-label="Fermer" className="grid h-9 w-9 place-items-center rounded-full bg-surface">
                 <X size={18} />
@@ -113,7 +109,7 @@ export function SizeSheet({
               type="button"
               disabled={!value}
               onClick={onConfirm}
-              className="mt-6 w-full rounded-full bg-wine-deep py-4 text-[15px] font-bold text-white transition-opacity disabled:opacity-40"
+              className="mt-6 w-full rounded-full bg-espresso py-4 text-[15px] font-bold text-white transition-opacity disabled:opacity-40"
             >
               {value ? `Ajouter la taille ${value}` : "Sélectionne une taille"}
             </button>

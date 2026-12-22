@@ -59,10 +59,10 @@ export default function Page() {
     <PageTransition>
       <main className="px-4 pb-32">
         <header className="flex items-center gap-3 py-3">
-          <Link href="/compte" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+          <Link href="/compte" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full bg-surface">
             <ArrowLeft size={20} />
           </Link>
-          <h1 className="font-serif text-2xl font-semibold">Confidentialité</h1>
+          <h1 className="font-serif text-2xl font-extrabold">Confidentialité</h1>
         </header>
         <p className="mt-1 text-sm text-muted">
           Chez {SHOP_NAME}, tes informations servent à une seule chose : te livrer ta tenue. Voici tout ce qu&apos;il faut savoir, simplement.
@@ -70,7 +70,7 @@ export default function Page() {
 
         <div className="mt-6 space-y-3">
           {SECTIONS.map((s, i) => (
-            <section key={s.title} className="sp-fade rounded-2xl border border-outline-soft/50 bg-white p-4" style={{ animationDelay: `${i * 60}ms` }}>
+            <section key={s.title} className="sp-fade rounded-[20px] bg-surface p-4" style={{ animationDelay: `${i * 60}ms` }}>
               <h2 className="font-bold text-espresso">{s.title}</h2>
               <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{s.body}</p>
             </section>

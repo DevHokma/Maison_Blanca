@@ -8,7 +8,7 @@ import { ArrowRight, Bell, Play, QrCode, Search } from "lucide-react";
 import { useCatalog } from "@/components/CatalogProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { PrintArt } from "@/components/PrintArt";
-import { CartButton, LiveBadge, Logo, Reveal } from "@/components/ui";
+import { CartButton, LiveBadge, Logo } from "@/components/ui";
 import { TIKTOK_URL } from "@/lib/shop-info";
 import { FORWARD } from "@/components/PageTransition";
 import { useTilt } from "@/lib/use-tilt";
@@ -52,38 +52,34 @@ export function HomeView() {
   return (
     <main className="pb-32">
       {/* En-tête */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-outline-soft/30 bg-ivory/80 px-4 py-3 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-white/90 px-4 py-3 backdrop-blur-xl">
         <Logo />
         <div className="flex items-center gap-2">
-          <Link
-            href="#catalogue"
-            aria-label="Rechercher"
-            className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60 bg-ivory/80"
-          >
-            <Search size={20} strokeWidth={1.8} />
+          <Link href="#catalogue" aria-label="Voir toutes les tenues" className="grid h-11 w-11 place-items-center rounded-full bg-surface">
+            <Search size={20} strokeWidth={1.7} />
           </Link>
           <CartButton />
         </div>
       </header>
 
       {/* Recherche par code du live */}
-      <form onSubmit={submitCode} className="px-4 pt-4">
+      <form onSubmit={submitCode} className="px-4 pt-1">
         <motion.label
           animate={codeError ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }}
           transition={{ duration: 0.4 }}
-          className={`flex items-center gap-3 rounded-full border bg-white px-4 py-3 transition-colors ${
-            codeError ? "border-live" : "border-outline-soft focus-within:border-wine"
+          className={`flex items-center gap-3 rounded-2xl px-4 py-3.5 transition-shadow ${
+            codeError ? "bg-live/10 ring-1 ring-live" : "bg-surface focus-within:ring-1 focus-within:ring-espresso"
           }`}
         >
-          <QrCode size={20} className="text-muted" />
+          <QrCode size={20} className="shrink-0 text-muted" />
           <input
             value={code}
             onChange={(e) => {
               setCode(e.target.value.toUpperCase());
               setCodeError(false);
             }}
-            placeholder="Code du live (ex : R12)"
-            className="w-full bg-transparent font-mono text-sm uppercase outline-none placeholder:font-sans placeholder:normal-case placeholder:text-outline"
+            placeholder="Code vu en live, par exemple R12"
+            className="w-full bg-transparent text-[15px] font-semibold uppercase outline-none placeholder:font-normal placeholder:normal-case placeholder:text-muted"
             aria-label="Code de la tenue vue en live"
           />
           <AnimatePresence>
@@ -93,10 +89,10 @@ export function HomeView() {
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0, opacity: 0 }}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-wine text-white"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-espresso text-white"
                 aria-label="Trouver la tenue"
               >
-                <ArrowRight size={16} />
+                <ArrowRight size={17} />
               </motion.button>
             )}
           </AnimatePresence>
@@ -107,111 +103,78 @@ export function HomeView() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="px-4 pt-2 text-xs font-semibold text-live"
+              className="px-1 pt-2 text-[13px] font-medium text-live"
             >
-              Aucune tenue avec le code « {code} ». Vérifie le code annoncé dans le live.
+              Aucune tenue avec le code {code}. Vérifie le code annoncé pendant le live.
             </motion.p>
           )}
         </AnimatePresence>
       </form>
 
-      {/* Hero : Live du jour */}
+      {/* Le live du jour */}
       <section className="px-4 pt-4">
         <motion.div
           ref={heroRef}
           style={{ rotateX, rotateY, transformPerspective: 1000 }}
-          className="grain relative h-[460px] overflow-hidden rounded-3xl bg-espresso text-white shadow-[0_24px_50px_-24px_rgb(34_26_22/0.6)]"
+          className="relative h-[470px] overflow-hidden rounded-[28px] bg-espresso text-white"
         >
           <motion.div className="absolute inset-0" style={{ y: heroY, scale: heroScale }}>
             <motion.div className="absolute inset-0" style={{ x: heroShiftX, y: heroShiftY }}>
-              <motion.div
-                className="h-full w-full"
-                animate={{ scale: [1, 1.06, 1] }}
-                transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <PrintArt product={heroProduct} />
-              </motion.div>
+              <PrintArt product={heroProduct} />
             </motion.div>
           </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/40 to-transparent" />
-          <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-            {LIVE.isOn ? <LiveBadge label={`LIVE · ${live.length} TENUES`} /> : <span />}
-            <span className="rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold text-espresso">Tailles S à 4XL</span>
-          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+          {LIVE.isOn && (
+            <div className="absolute left-4 top-4">
+              <LiveBadge label={`En direct, ${live.length} tenue${live.length > 1 ? "s" : ""}`} />
+            </div>
+          )}
           <div className="absolute inset-x-0 bottom-0 p-5">
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold"
+            <h1 className="font-serif text-[40px] font-extrabold leading-[0.95]">Le live du jour</h1>
+            <p className="mt-2.5 max-w-[30ch] text-[15px] leading-snug text-white/80">
+              Wax, bogolan et coupes fluides, du S au 4XL. Retrouve ici chaque tenue montrée sur TikTok.
+            </p>
+            <Link
+              href="/live"
+              className="mt-5 flex items-center justify-center gap-2 rounded-full bg-white py-4 text-[15px] font-bold text-espresso active:scale-[0.98]"
             >
-              En direct de TikTok
-            </motion.p>
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-              className="mt-1 font-serif text-[34px] font-bold leading-[1.05]"
-            >
-              Le Live du jour
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="mt-2 text-sm text-white/80"
-            >
-              Wax, bogolan et coupes fluides, du S au 4XL.
-            </motion.p>
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-              <Link
-                href="/live"
-                className="mt-4 flex items-center justify-center gap-2 rounded-full bg-wine py-3.5 text-[15px] font-bold text-white shadow-lg shadow-black/30 active:scale-[0.98]"
-              >
-                <Play size={18} className="fill-white" /> Voir les tenues du live
-              </Link>
-            </motion.div>
+              <Play size={17} className="fill-espresso" /> Voir les tenues du live
+            </Link>
           </div>
         </motion.div>
       </section>
 
       {/* Prochain live */}
-      <Reveal className="px-4 pt-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-surface-low px-4 py-3">
-          <div className="grid h-10 w-10 place-items-center rounded-full bg-gold/20 text-terracotta-deep">
-            <Bell size={18} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Prochain live</p>
-            <p className="font-serif text-[17px] font-semibold">{LIVE.nextLive}</p>
-          </div>
-          <a
-            href={TIKTOK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-wine px-3 py-2 text-xs font-bold text-wine"
-          >
-            Suivre
-          </a>
-        </div>
-      </Reveal>
+      <div className="flex items-center gap-3 px-4 pt-5">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface">
+          <Bell size={19} />
+        </span>
+        <p className="min-w-0 flex-1 text-[15px] leading-tight">
+          <span className="block text-[13px] text-muted">Prochain live</span>
+          <span className="font-bold">{LIVE.nextLive}</span>
+        </p>
+        <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="rounded-full bg-espresso px-4 py-2.5 text-[13px] font-bold text-white">
+          Suivre sur TikTok
+        </a>
+      </div>
 
       {/* Catégories */}
-      <div id="catalogue" className="no-scrollbar mt-6 flex scroll-mt-20 gap-2 overflow-x-auto px-4">
+      <div id="catalogue" className="no-scrollbar mt-8 flex scroll-mt-20 gap-2 overflow-x-auto px-4">
         {chips.map((c) => {
           const active = filter === c.id;
           return (
             <button
               key={c.id}
               onClick={() => setFilter(c.id)}
-              className={`relative shrink-0 rounded-full border px-4 py-2.5 text-[13px] font-semibold transition-colors ${
-                active ? "border-wine text-white" : "border-outline-soft bg-white text-espresso"
+              aria-pressed={active}
+              className={`relative shrink-0 rounded-full px-4 py-2.5 text-[14px] font-semibold transition-colors ${
+                active ? "text-white" : "bg-surface text-espresso"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="chip"
-                  className="absolute inset-0 rounded-full bg-wine-deep"
+                  className="absolute inset-0 rounded-full bg-espresso"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
@@ -222,22 +185,17 @@ export function HomeView() {
       </div>
 
       {/* Grille */}
-      <section className="px-4 pt-6">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-2xl font-semibold">Sélection du moment</h2>
-          <span className="text-xs font-semibold text-muted">
-            {products.length} tenue{products.length > 1 ? "s" : ""}
-          </span>
-        </div>
-        <motion.div layout className="mt-4 columns-2 gap-3 [&>*]:mb-3 [&>*]:break-inside-avoid">
-          <AnimatePresence mode="popLayout">
+      <section className="px-4 pt-5">
+        <h2 className="sr-only">Tenues</h2>
+        <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-6">
+          <AnimatePresence initial={false} mode="popLayout">
             {products.map((p, i) => (
               <ProductCard key={p.slug} product={p} index={i} />
             ))}
           </AnimatePresence>
         </motion.div>
         {products.length === 0 && (
-          <p className="py-16 text-center text-sm text-muted">Aucune tenue dans cette catégorie pour le moment.</p>
+          <p className="py-16 text-center text-[15px] text-muted">Pas encore de tenue dans cette catégorie. Regarde les autres en attendant.</p>
         )}
       </section>
     </main>
@@ -249,8 +207,8 @@ function EmptyShop() {
     <main className="grid min-h-dvh place-items-center px-8 text-center">
       <div>
         <Logo />
-        <h1 className="mt-6 font-serif text-2xl font-semibold">Les nouvelles tenues arrivent</h1>
-        <p className="mt-2 text-sm text-muted">Reviens pendant le prochain live sur TikTok.</p>
+        <h1 className="mt-6 font-serif text-2xl font-bold">Les nouvelles tenues arrivent</h1>
+        <p className="mt-2 text-[15px] text-muted">Elles seront ici pendant le prochain live sur TikTok.</p>
       </div>
     </main>
   );

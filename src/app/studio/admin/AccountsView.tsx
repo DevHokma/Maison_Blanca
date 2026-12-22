@@ -198,13 +198,13 @@ function AccessSheet({ access, onClose }: { access: Access; onClose: () => void 
         className="w-full max-w-md rounded-t-3xl border-t border-studio-line bg-studio-card px-5 pb-8 pt-5"
       >
         <div className="flex items-center justify-between">
-          <p className="font-serif text-xl font-semibold">{access.isNew ? "Compte créé" : "Nouveau code"}</p>
+          <p className="font-serif text-xl font-bold">{access.isNew ? "Compte créé" : "Nouveau code"}</p>
           <button type="button" onClick={onClose} aria-label="Fermer" className="grid h-10 w-10 place-items-center rounded-full text-studio-muted">
             <X size={20} />
           </button>
         </div>
         <p className="mt-1 text-sm text-studio-muted">
-          {access.name} · <span className="font-mono">{formatPhone(access.phone)}</span>
+          {access.name}, <span className="font-mono">{formatPhone(access.phone)}</span>
         </p>
         <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-studio-muted">Code provisoire</p>
         <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.3em] text-studio-text" data-testid="temp-pin">

@@ -107,7 +107,7 @@ export function SettingsView({ zones, categories }: { zones: StudioZone[]; categ
 function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: string; hint: string }) {
   return (
     <div>
-      <h2 className="flex items-center gap-2 font-serif text-xl font-semibold">
+      <h2 className="flex items-center gap-2 font-serif text-xl font-bold">
         <span className="text-studio-text">{icon}</span>
         {title}
       </h2>

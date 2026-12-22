@@ -115,11 +115,11 @@ const hourFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit"
 const dayFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, day: "numeric", month: "short" });
 const fullFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, day: "numeric", month: "short", year: "numeric" });
 
-/** Libellé court : « 14:15 » aujourd'hui, « 15 déc. · 14:15 » sinon. */
+/** Libellé court : « 14:15 » aujourd'hui, « 15 déc., 14:15 » sinon. */
 function whenLabel(iso: string, today: string) {
   const d = new Date(iso);
   const hour = hourFmt.format(d);
-  return dayKey(d) === today ? hour : `${dayFmt.format(d)} · ${hour}`;
+  return dayKey(d) === today ? hour : `${dayFmt.format(d)}, ${hour}`;
 }
 
 export async function getStudioDashboard(): Promise<StudioDashboard> {

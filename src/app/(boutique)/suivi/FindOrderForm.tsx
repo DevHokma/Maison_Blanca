@@ -32,10 +32,10 @@ export function FindOrderForm() {
   return (
     <main className="px-4 pb-32">
       <header className="sticky top-0 z-30 -mx-4 flex items-center gap-3 border-b border-outline-soft/30 bg-ivory/85 px-4 py-3 backdrop-blur-xl">
-        <Link href="/compte" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full border border-outline-soft/60">
+        <Link href="/compte" transitionTypes={BACK} aria-label="Retour" className="grid h-11 w-11 place-items-center rounded-full bg-surface">
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="font-serif text-2xl font-semibold">Retrouver ma commande</h1>
+        <h1 className="font-serif text-2xl font-extrabold">Retrouver ma commande</h1>
       </header>
 
       <p className="mt-6 text-[15px] text-muted">
@@ -60,7 +60,7 @@ export function FindOrderForm() {
             autoComplete="off"
             maxLength={10}
             required
-            className="w-full rounded-xl border border-outline-soft bg-white px-4 py-3.5 font-mono text-base uppercase outline-none focus:border-wine"
+            className="w-full rounded-2xl bg-surface px-4 py-3.5 tabular text-base uppercase outline-none focus:ring-1 focus:ring-espresso"
           />
         </div>
         <div>
@@ -75,7 +75,7 @@ export function FindOrderForm() {
             placeholder="Ex : 6870"
             autoComplete="off"
             required
-            className="tabular w-full rounded-xl border border-outline-soft bg-white px-4 py-3.5 font-mono text-base outline-none focus:border-wine"
+            className="tabular w-full rounded-2xl bg-surface px-4 py-3.5 tabular text-base outline-none focus:ring-1 focus:ring-espresso"
           />
         </div>
 
@@ -97,7 +97,7 @@ export function FindOrderForm() {
           type="submit"
           disabled={pending || !code || last4.length !== 4}
           whileTap={{ scale: 0.97 }}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-wine-deep py-4 text-[15px] font-bold text-white disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-espresso py-4 text-[15px] font-bold text-white disabled:opacity-60"
         >
           {pending ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
           {pending ? "Recherche…" : "Voir ma commande"}

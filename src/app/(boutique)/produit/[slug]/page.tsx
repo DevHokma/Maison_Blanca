@@ -15,11 +15,11 @@ export async function generateMetadata(props: PageProps<"/produit/[slug]">) {
   const { slug } = await props.params;
   const p = findBySlug((await getCatalog()).products, slug);
   if (!p) return {};
-  const description = `${p.name} · ${fcfa(p.price)} · ${p.fabric}. Code live ${p.liveCode}. Du S au 4XL, commande sur WhatsApp.`;
+  const description = `${p.name}, ${fcfa(p.price)}. ${p.fabric}. Code live ${p.liveCode}. Du S au 4XL, commande sur WhatsApp.`;
   return {
     title: p.name,
     description,
-    openGraph: { type: "website", siteName: "Maison Blanca", locale: "fr_CI", title: `${p.name} · Maison Blanca`, description, url: `/produit/${p.slug}` },
+    openGraph: { type: "website", siteName: "Maison Blanca", locale: "fr_CI", title: `${p.name}, Maison Blanca`, description, url: `/produit/${p.slug}` },
   };
 }
 

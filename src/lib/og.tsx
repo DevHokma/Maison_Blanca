@@ -7,19 +7,19 @@ import { SHOP_NAME, SITE_URL } from "@/lib/shop-info";
 /** Aperçus de liens (WhatsApp, TikTok, Facebook…) : 1200 × 630, aux couleurs de Maison Blanca. */
 export const OG_SIZE = { width: 1200, height: 630 };
 
-const WINE = "#5c0325";
-const GOLD = "#c9a45c";
-const IVORY = "#fff8f6";
+const INK = "#1b1612";
+const MUTED = "#6f6862";
+const WINE = "#6b0f2e";
 
 export async function ogFonts() {
   const dir = join(process.cwd(), "src/assets/fonts");
-  const [serif, sans] = await Promise.all([
-    readFile(join(dir, "PlayfairDisplay-Bold.ttf")),
-    readFile(join(dir, "Raleway-SemiBold.ttf")),
+  const [wide, text] = await Promise.all([
+    readFile(join(dir, "Archivo-ExpandedExtraBold.woff")),
+    readFile(join(dir, "Archivo-Medium.woff")),
   ]);
   return [
-    { name: "Playfair", data: serif, weight: 700 as const, style: "normal" as const },
-    { name: "Raleway", data: sans, weight: 600 as const, style: "normal" as const },
+    { name: "ArchivoWide", data: wide, weight: 800 as const, style: "normal" as const },
+    { name: "Archivo", data: text, weight: 500 as const, style: "normal" as const },
   ];
 }
 
@@ -73,7 +73,7 @@ export function OgCard({
 }) {
   const host = SITE_URL.replace(/^https?:\/\//, "");
   return (
-    <div style={{ display: "flex", width: "100%", height: "100%", background: IVORY, fontFamily: "Raleway" }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", background: "#ffffff", fontFamily: "Archivo", color: INK }}>
       <div style={{ display: "flex", width: 470, height: "100%", position: "relative" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- rendu d'image côté serveur */}
         <img src={visual} width={470} height={630} alt="" style={{ objectFit: "cover" }} />
@@ -86,39 +86,28 @@ export function OgCard({
               display: "flex",
               padding: "10px 20px",
               borderRadius: 999,
-              background: "rgba(25,18,14,0.8)",
-              color: "#fff",
+              background: "#ffffff",
+              color: INK,
               fontSize: 26,
-              letterSpacing: 2,
             }}
           >
             {badge}
           </div>
         )}
       </div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          flex: 1,
-          padding: "56px 64px",
-          background: `linear-gradient(160deg, ${IVORY} 0%, #fbeae3 100%)`,
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 22, letterSpacing: 12, color: GOLD }}>MAISON</div>
-          <div style={{ fontFamily: "Playfair", fontSize: 64, letterSpacing: 6, color: WINE, lineHeight: 1 }}>BLANCA</div>
-          <div style={{ display: "flex", width: 90, height: 3, background: GOLD, marginTop: 18 }} />
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "56px 64px" }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+          <span style={{ fontSize: 24, color: MUTED }}>Maison</span>
+          <span style={{ fontFamily: "ArchivoWide", fontSize: 44, letterSpacing: 1 }}>BLANCA</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 24, color: "#a33d17", letterSpacing: 3, textTransform: "uppercase" }}>{kicker}</div>
-          <div style={{ fontFamily: "Playfair", fontSize: title.length > 26 ? 52 : 62, color: "#221a16", lineHeight: 1.1, marginTop: 10 }}>
+          <div style={{ fontSize: 26, color: WINE }}>{kicker}</div>
+          <div style={{ fontFamily: "ArchivoWide", fontSize: title.length > 22 ? 50 : 60, lineHeight: 1.05, marginTop: 12, letterSpacing: -1 }}>
             {title}
           </div>
-          <div style={{ fontSize: 34, color: WINE, marginTop: 18 }}>{subtitle}</div>
+          <div style={{ fontSize: 32, color: MUTED, marginTop: 20 }}>{subtitle}</div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#554245" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: MUTED }}>
           <span>Commande sur WhatsApp</span>
           <span>{host}</span>
         </div>

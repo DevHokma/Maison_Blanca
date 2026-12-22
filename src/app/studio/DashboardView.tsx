@@ -78,7 +78,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
           <p className="font-serif text-[24px] font-bold tracking-[0.04em]">
             BLANCA <span className="text-studio-text">Studio</span>
           </p>
-          <p className="mt-1 text-xs text-studio-muted">Espace vendeuse · {data.sellerName}</p>
+          <p className="mt-1 text-xs text-studio-muted">Espace vendeuse de {data.sellerName}</p>
         </div>
         <div className="flex items-center gap-2">
           <NewOrderAlert orders={data.orders} />
@@ -208,7 +208,7 @@ function LiveCard({ live, onError }: { live: StudioDashboard["live"]; onError: (
             {live.isOn ? "Mode Live actif" : "Live arrêté"}
           </h1>
           <p className="truncate text-sm text-studio-muted">
-            {live.isOn ? `${tenues} visibles en direct` : `${live.title} · ${tenues} prêtes`}
+            {live.isOn ? `${tenues} visibles en direct` : `${live.title}, ${tenues} prêtes`}
           </p>
         </div>
       </div>
@@ -235,7 +235,7 @@ function Stat({ label, value, hint, gold }: { label: string; value: string; hint
     <article className="flex flex-col gap-1 rounded-2xl border border-studio-line/40 bg-studio-card p-3">
       <span className="text-[11px] font-semibold text-studio-muted">{label}</span>
       <span
-        className={`tabular leading-tight ${gold ? "text-[15px] font-bold text-studio-text" : "font-serif text-2xl font-semibold"}`}
+        className={`tabular leading-tight ${gold ? "text-[15px] font-bold text-studio-text" : "font-serif text-2xl font-extrabold"}`}
       >
         {value}
       </span>
@@ -301,7 +301,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
         {o.lines.map((l, i) => (
           <li key={i} className="truncate">
             {l.qty} × {l.name}
-            {l.liveCode && <span className="font-mono text-xs"> ({l.liveCode})</span>} · <b className="text-studio-text">{l.size}</b>
+            {l.liveCode && <span className="font-mono text-xs"> ({l.liveCode})</span>}, taille <b className="text-studio-text">{l.size}</b>
           </li>
         ))}
       </ul>

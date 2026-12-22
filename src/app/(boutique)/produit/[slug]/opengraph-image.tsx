@@ -25,7 +25,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const price = p ? fcfa(p.price).replace(/[\u202f\u00a0]/g, " ") : "";
   return new ImageResponse(
     p ? (
-      <OgCard visual={visual} kicker={p.fabric} title={p.name} subtitle={`${price} · du S au 4XL`} badge={`CODE ${p.liveCode}`} />
+      <OgCard visual={visual} kicker={p.fabric} title={p.name} subtitle={`${price}, du S au 4XL`} badge={`Code ${p.liveCode}`} />
     ) : (
       <OgCard visual={visual} kicker="Maison Blanca" title="Tenue introuvable" subtitle="Découvre les autres tenues" />
     ),

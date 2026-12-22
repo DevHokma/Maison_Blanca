@@ -13,15 +13,9 @@ import { SHOP_NAME } from "@/lib/shop-info";
 /* ---------- Logo ---------- */
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="group block leading-none" aria-label={`${SHOP_NAME}, accueil`}>
-      <span className={`block text-[10px] font-bold uppercase tracking-[0.42em] ${dark ? "text-gold" : "text-terracotta-deep"}`}>
-        Maison
-      </span>
-      <span
-        className={`font-serif text-[26px] font-bold tracking-[0.06em] ${dark ? "text-ivory" : "text-wine"}`}
-      >
-        BLANCA
-      </span>
+    <Link href="/" className="group flex items-baseline gap-1.5 leading-none" aria-label={`${SHOP_NAME}, accueil`}>
+      <span className={`text-[13px] font-medium ${dark ? "text-white/70" : "text-muted"}`}>Maison</span>
+      <span className={`wordmark text-[22px] ${dark ? "text-white" : "text-espresso"}`}>BLANCA</span>
     </Link>
   );
 }
@@ -29,7 +23,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
 /* ---------- Pastille LIVE ---------- */
 export function LiveBadge({ label = "LIVE" }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-live px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-white">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-live px-2.5 py-1 text-[12px] font-bold text-white">
       <span className="h-1.5 w-1.5 rounded-full bg-white animate-live-pulse" />
       {label}
     </span>
@@ -46,8 +40,8 @@ export function CartButton({ dark = false }: { dark?: boolean }) {
       href="/panier"
       data-cart-target
       aria-label={`Panier, ${hydrated ? count : 0} article(s)`}
-      className={`relative grid h-11 w-11 place-items-center rounded-full border ${
-        dark ? "border-white/20 bg-black/30 text-white backdrop-blur-md" : "border-outline-soft/60 bg-ivory/80 text-espresso"
+      className={`relative grid h-11 w-11 place-items-center rounded-full ${
+        dark ? "bg-black/35 text-white backdrop-blur-md" : "bg-surface text-espresso"
       }`}
     >
       <motion.span key={bump} initial={{ scale: bump ? 1.35 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>
@@ -61,7 +55,7 @@ export function CartButton({ dark = false }: { dark?: boolean }) {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.4, opacity: 0 }}
             transition={{ type: "spring", stiffness: 600, damping: 18 }}
-            className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-wine-deep px-1 font-mono text-[10px] font-semibold text-white"
+            className="tabular absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1 text-[11px] font-bold text-white"
           >
             {count}
           </motion.span>
@@ -91,7 +85,7 @@ export function BottomNav() {
       style={{ viewTransitionName: "bottom-nav" }}
       className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-4 pb-[max(env(safe-area-inset-bottom),12px)]"
     >
-      <div className="flex items-center justify-around rounded-full border border-white/60 bg-ivory/75 px-2 py-2 shadow-[0_10px_40px_-12px_rgba(34,26,22,0.35)] backdrop-blur-xl">
+      <div className="flex items-center justify-around rounded-[26px] bg-white/90 px-2 py-1.5 shadow-[0_8px_30px_-10px_rgba(27,22,18,0.28)] backdrop-blur-xl">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? path === "/" : path.startsWith(href);
           return (
@@ -99,12 +93,12 @@ export function BottomNav() {
               {active && (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-0 rounded-full bg-wine/10"
+                  className="absolute inset-x-3 inset-y-0 rounded-2xl bg-surface"
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}
-              <Icon size={22} strokeWidth={active ? 1.9 : 1.4} className={`relative ${active ? "text-wine" : "text-espresso/70"}`} />
-              <span className={`relative text-[11px] ${active ? "font-bold text-wine" : "font-medium text-espresso/70"}`}>{label}</span>
+              <Icon size={22} strokeWidth={active ? 1.9 : 1.4} className={`relative ${active ? "text-espresso" : "text-espresso/55"}`} />
+              <span className={`relative text-[11px] ${active ? "font-bold text-espresso" : "font-medium text-espresso/55"}`}>{label}</span>
             </Link>
           );
         })}
@@ -131,7 +125,7 @@ export function HeartButton({ slug, className = "", dark = false }: { slug: stri
         if (!fav) setBurst((b) => b + 1);
         toggle(slug);
       }}
-      className={`relative grid h-9 w-9 place-items-center rounded-full ${className}`}
+      className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative "}grid h-9 w-9 place-items-center rounded-full ${className}`}
     >
       <motion.span whileTap={{ scale: 0.75 }} animate={on ? { scale: [1, 1.3, 1] } : { scale: 1 }} transition={{ duration: 0.32 }}>
         <Heart

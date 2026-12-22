@@ -68,7 +68,7 @@ export const isPaid = (o: { status: OrderStatus }) => o.status === "livree";
 /** Reçu en texte, pour WhatsApp (gras avec *…*). */
 export function receiptMessage(o: ReceiptOrder) {
   const lines = o.lines.map(
-    (l) => `${l.qty} × ${l.name}${l.liveCode ? ` (${l.liveCode})` : ""} · ${l.size} : ${fcfa(l.price * l.qty)}`,
+    (l) => `${l.qty} × ${l.name}${l.liveCode ? ` (${l.liveCode})` : ""}, taille ${l.size} : ${fcfa(l.price * l.qty)}`,
   );
   const delivery =
     o.mode === "retrait" ? `Retrait en boutique : gratuit` : `Livraison (${o.place}) : ${o.deliveryFee ? fcfa(o.deliveryFee) : "gratuite"}`;
@@ -77,8 +77,8 @@ export function receiptMessage(o: ReceiptOrder) {
     : `💵 À payer ${o.mode === "retrait" ? "au retrait" : "à la livraison"} : espèces, Wave ou Orange Money (${MOBILE_MONEY_NUMBER}).`;
   return [
     `🧾 *Reçu Maison Blanca*`,
-    `Commande *#${o.code}* · ${o.date}`,
-    `Cliente : ${o.customerName} · ${formatPhone(o.phone)}`,
+    `Commande *#${o.code}* du ${o.date}`,
+    `Cliente : ${o.customerName}, ${formatPhone(o.phone)}`,
     ``,
     ...lines,
     ``,
