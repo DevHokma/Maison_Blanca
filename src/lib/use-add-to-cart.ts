@@ -5,7 +5,7 @@ import type { Product, Size } from "./catalog";
 import { useFly, useShop } from "@/store/shop";
 import { haptic } from "@/components/ui";
 
-/** Ajoute au panier et lance l'animation « la tenue vole vers le panier ». */
+/** Ajoute au panier et lance la scène « la tenue tombe dans le sac ». */
 export function useAddToCart() {
   const add = useShop((s) => s.addToCart);
   const launch = useFly((s) => s.launch);
@@ -13,7 +13,7 @@ export function useAddToCart() {
     (product: Product, size: Size, from?: Element | null) => {
       add(product.slug, size, product.uniquePiece);
       haptic(18);
-      if (from) launch(from.getBoundingClientRect(), product.palette);
+      launch(from ? from.getBoundingClientRect() : null, product, size);
     },
     [add, launch],
   );

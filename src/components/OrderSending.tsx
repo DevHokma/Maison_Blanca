@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Product } from "@/lib/catalog";
+import { BrandLogo } from "./BrandLogo";
 import { PrintArt } from "./PrintArt";
 
 const STEPS = ["On plie tes tenues", "On les range dans ton sac", "On envoie ta commande à BLANCA"];
@@ -73,8 +74,7 @@ export function OrderSending({ open, done, products }: { open: boolean; done: bo
                   ))}
 
                   <div className="bag-face bag-front flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-semibold text-muted">Maison</span>
-                    <span className="wordmark text-[24px] leading-none text-espresso">BLANCA</span>
+                    <BrandLogo variant="stacked" className="w-[92px]" />
                   </div>
                   <div className="bag-handle" style={{ transform: "translateZ(22px)" }} />
                 </div>
