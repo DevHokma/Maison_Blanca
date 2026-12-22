@@ -317,6 +317,12 @@ export function CartView() {
               <ShieldCheck size={14} className="mt-px shrink-0 text-wine" /> {PAYMENT_TEXT}
             </p>
             <p className="mt-1.5 pl-5 text-xs text-muted">{POLICY_TEXT}</p>
+            <p className="mt-1.5 pl-5 text-xs text-muted">
+              Tes coordonnées servent seulement à te livrer.{" "}
+              <Link href="/confidentialite" className="font-semibold underline underline-offset-2">
+                En savoir plus
+              </Link>
+            </p>
           </div>
         </div>
       )}

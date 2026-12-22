@@ -11,6 +11,7 @@ import { type Order, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { ProductCard } from "@/components/ProductCard";
 import { CartButton, Logo } from "@/components/ui";
+import { FORWARD } from "@/components/PageTransition";
 
 const STATUS: Record<Order["status"], { label: string; cls: string }> = {
   envoyee: { label: "Envoyée", cls: "bg-blush text-wine" },
@@ -163,6 +164,11 @@ export function AccountView() {
           </AnimatePresence>
         </div>
       )}
+      <p className="mt-10 text-center text-xs text-muted">
+        <Link href="/confidentialite" transitionTypes={FORWARD} className="underline underline-offset-4">
+          Confidentialité et mes données
+        </Link>
+      </p>
     </main>
   );
 }
