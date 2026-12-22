@@ -24,8 +24,21 @@ function looksLikeTikTok(v: string) {
   return /^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(v.trim());
 }
 
-export function ProductForm({ product, categories }: { product?: StudioProduct; categories: CategoryInfo[] }) {
+export function ProductForm({
+  product,
+  categories,
+  suggestedCode,
+  tryOn = false,
+}: {
+  product?: StudioProduct;
+  categories: CategoryInfo[];
+  /** Nouvelle tenue : prochain code live libre, attribué automatiquement sauf si la vendeuse le change. */
+  suggestedCode?: string;
+  /** Essayage IA activé sur le site (`TRYON_ENABLED=1`). */
+  tryOn?: boolean;
+}) {
   const editing = Boolean(product);
+  const [autoCode, setAutoCode] = useState(!product && Boolean(suggestedCode));
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
@@ -183,7 +196,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
         </section>
 
         {/* ---------- Essayage IA (tenue déjà enregistrée) ---------- */}
-        {product && (
+        {product && tryOn && (
           <TryOnPanel
             productId={product.id}
             photos={product.tryOns}
@@ -211,17 +224,37 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
                 className={`${field} tabular`}
               />
             </label>
-            <label className={labelCls} data-field="live_code">
-              Code live
-              <input
-                name="live_code"
-                maxLength={8}
-                autoCapitalize="characters"
-                defaultValue={product?.liveCode}
-                placeholder="R16"
-                className={`${field} font-mono uppercase`}
-              />
-            </label>
+            {autoCode ? (
+              // Nouvelle tenue : code attribué tout seul à l'enregistrement (le prochain libre).
+              <div className={labelCls} data-field="live_code">
+                Code live
+                <input type="hidden" name="live_code_auto" value="1" />
+                <div className="mt-1.5 flex items-center justify-between rounded-xl bg-studio-high py-1.5 pl-4 pr-1.5">
+                  <span className="font-mono text-base font-semibold text-studio-text">{suggestedCode}</span>
+                  <button
+                    type="button"
+                    onClick={() => setAutoCode(false)}
+                    className="rounded-full px-3 py-2 text-xs font-semibold text-studio-muted underline-offset-4 hover:underline"
+                  >
+                    Changer
+                  </button>
+                </div>
+                <span className="mt-1 block text-xs font-normal">Automatique</span>
+              </div>
+            ) : (
+              <label className={labelCls} data-field="live_code">
+                Code live
+                <input
+                  name="live_code"
+                  maxLength={8}
+                  autoCapitalize="characters"
+                  autoFocus={!editing}
+                  defaultValue={product?.liveCode ?? suggestedCode}
+                  placeholder="Ex. R20"
+                  className={`${field} font-mono uppercase`}
+                />
+              </label>
+            )}
           </div>
 
           <fieldset data-field="category">
