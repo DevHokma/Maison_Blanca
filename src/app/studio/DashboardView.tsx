@@ -13,6 +13,7 @@ import { setLiveOn, setOrderStatus, signOut } from "@/lib/studio-actions";
 import type { StudioDashboard, StudioOrder } from "@/lib/studio-server";
 import type { OrderStatus } from "@/store/shop";
 import { ReceiptSheet } from "./ReceiptSheet";
+import { NewOrderAlert } from "./NewOrderAlert";
 
 /* ---------- Onglets et statuts ---------- */
 
@@ -80,6 +81,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
           <p className="mt-1 text-xs text-studio-muted">Espace vendeuse · {data.sellerName}</p>
         </div>
         <div className="flex items-center gap-2">
+          <NewOrderAlert orders={data.orders} />
           {data.isAdmin && (
             <Link
               href="/studio/admin"

@@ -22,6 +22,7 @@ src/
     confirmation/                 Confirmation + « Et maintenant ? »
     compte/                       Mes commandes et favoris (sur le téléphone, sans compte)
     guide-des-tailles/
+    confidentialite/              Données personnelles (ARTCI) + effacement local
   components/                     ui.tsx (Logo, CartButton, BottomNav, HeartButton, FlyLayer…),
                                   PrintArt (visuel de remplacement), ProductCard, SizeSheet, Splash (ouverture 3D),
                                   PageTransition, OrderSending (sac 3D), BrandLoader, HangerScene (pages d'erreur)

@@ -9,7 +9,8 @@ Numéro WhatsApp, zones et frais de livraison, paiement à la livraison, pas de 
 ## Phase 1 : Finitions boutique
 - [ ] Corriger les petits défauts visuels relevés en test mobile réel.
 - [ ] Recherche texte (nom, motif, code).
-- [ ] Carte d'aperçu WhatsApp/TikTok (Open Graph image par produit).
+- [x] Carte d'aperçu WhatsApp/TikTok (Open Graph : `app/opengraph-image.tsx` et une image par tenue, photo convertie en PNG avec sharp, sinon motif wax).
+- [x] Page `/confidentialite` (loi 2013-450, ARTCI) avec bouton « Effacer mes données de ce téléphone ».
 - [ ] PWA : manifeste, icônes, catalogue consultable hors connexion.
 - [ ] Bannière « Prochain live » avec rappel.
 - [ ] Alerte « Préviens-moi au réassort ».
@@ -39,6 +40,7 @@ Maquettes : `design/stitch/studio_nouvelle_tenue`, `design/stitch/studio_tableau
 - [x] Tenues (`/studio/tenues`) : liste avec recherche et filtres, ajout/modification, stock par taille, code live unique, lien TikTok, pièce unique, nouveauté, brouillon/publiée, dans le live, suppression.
 - [x] App installable « BLANCA Studio » (PWA, portée /studio) + connexion automatique au 6e chiffre du code.
 - [x] Réglages (`/studio/reglages`) : communes et frais de livraison (ajout, pause, suppression), catégories créées par la vendeuse (« + Autre » dans la fiche tenue).
+- [x] Alerte nouvelle commande dans le Studio : carillon (Web Audio), vibration, bannière et compteur dans le titre ; bouton cloche pour couper le son.
 - [x] Reçu de commande : image créée sur le téléphone (partage WhatsApp) ou reçu en texte envoyé à la cliente.
 - [ ] Mannequins : bibliothèque de 6 à 8 mannequins IA.
 - [x] Photos : caméra ou galerie, réduites en WebP 1600 px sur le téléphone, 8 max, photo principale au choix. Affichées en boutique tant qu'il n'y a pas de photo IA.

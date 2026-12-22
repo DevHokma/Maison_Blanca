@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   description:
     "Combinaisons, robes longues et ensembles en wax, bogolan et tie-dye, du S au 4XL. Vus en live sur TikTok, commandés sur WhatsApp.",
   applicationName: SHOP_NAME,
+  // Aperçu des liens partagés (l'image vient de opengraph-image.tsx)
+  openGraph: { type: "website", siteName: SHOP_NAME, locale: "fr_CI", url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
