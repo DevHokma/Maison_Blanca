@@ -23,7 +23,7 @@ type ProductRow = {
   is_new: boolean;
   tiktok_url: string | null;
   product_stock: { size: Size; quantity: number }[];
-  product_images: { body_type: BodyType | null; url: string; position: number }[];
+  product_images: { body_type: BodyType | null; url: string; position: number; status: string }[];
 };
 
 type LiveRow = {
@@ -43,7 +43,8 @@ function toProduct(row: ProductRow, liveIds: Set<string>): Product {
   const images: Product["images"] = {};
   let photo: string | undefined;
   for (const img of [...row.product_images].sort((a, b) => a.position - b.position)) {
-    if (img.body_type && !images[img.body_type]) images[img.body_type] = img.url;
+    // Photo de mannequin : seulement celles gardées par la vendeuse.
+    if (img.body_type && img.status === "validated" && !images[img.body_type]) images[img.body_type] = img.url;
     if (!img.body_type && !photo) photo = img.url;
   }
 
@@ -98,7 +99,7 @@ export async function getCatalog(): Promise<Catalog> {
     supabase
       .from("products")
       .select(
-        "id, slug, name, price, category, print, live_code, fabric, description, palette, unique_piece, is_new, tiktok_url, product_stock(size, quantity), product_images(body_type, url, position)",
+        "id, slug, name, price, category, print, live_code, fabric, description, palette, unique_piece, is_new, tiktok_url, product_stock(size, quantity), product_images(body_type, url, position, status)",
       )
       .eq("published", true)
       .order("created_at", { ascending: false })

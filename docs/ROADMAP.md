@@ -42,14 +42,16 @@ Maquettes : `design/stitch/studio_nouvelle_tenue`, `design/stitch/studio_tableau
 - [x] Réglages (`/studio/reglages`) : communes et frais de livraison (ajout, pause, suppression), catégories créées par la vendeuse (« + Autre » dans la fiche tenue).
 - [x] Alerte nouvelle commande dans le Studio : carillon (Web Audio), vibration, bannière et compteur dans le titre ; bouton cloche pour couper le son.
 - [x] Reçu de commande : image créée sur le téléphone (partage WhatsApp) ou reçu en texte envoyé à la cliente.
-- [ ] Mannequins : bibliothèque de 6 à 8 mannequins IA.
+- [x] Mannequins : 4 mannequins photoréalistes, une par morphologie (`public/mannequins/`).
 - [x] Photos : caméra ou galerie, réduites en WebP 1600 px sur le téléphone, 8 max, photo principale au choix. Affichées en boutique tant qu'il n'y a pas de photo IA.
 - [ ] Extraire une image d'une vidéo.
 - [ ] Choisir les couleurs de remplacement (aujourd'hui : selon le motif).
 
 ## Phase 4 : IA d'essayage
-- [ ] Banc d'essai sur 5 vraies tenues : Vertex AI Virtual Try-On, Gemini Image, FASHN (qualité, coût, délai).
-- [ ] Intégration du meilleur : génération en tâche de fond, statut, valider/régénérer.
+- [x] Choix du modèle : Gemini « Nano Banana 3 » (essai concluant sur une robe wax portée par la grande taille).
+- [ ] Valider sur 5 vraies tenues de Blanca (wax, boubou, drapé, ensemble, jupe).
+- [x] Intégration : « Habiller les 4 mannequins » dans la fiche tenue, proposition → garder / refaire / retirer.
+- [ ] Activer la passerelle IA dans le compte Vercel de Maison Blanca.
 - [ ] Optimisation des images (WebP/AVIF, tailles responsives).
 
 ## Phase 5 : Mise en ligne
