@@ -77,7 +77,7 @@ export function InstallStudio() {
         >
           <div className="flex items-start gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/studio-icons/blanca-studio-192.png" alt="" width={44} height={44} className="rounded-xl" />
+            <img src="/studio-icons/blanca-studio-clair-192.png" alt="" width={44} height={44} className="rounded-xl" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Installe le Studio sur ton téléphone</p>
               <p className="mt-0.5 text-sm text-studio-muted">Une icône sur l&apos;écran d&apos;accueil, comme une vraie app.</p>

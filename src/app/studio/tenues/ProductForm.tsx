@@ -147,7 +147,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
                           type="button"
                           aria-label="Mettre en photo principale"
                           onClick={() => setPhotos((ps) => [p, ...ps.filter((x) => x.key !== p.key)])}
-                          className="grid h-8 w-8 place-items-center rounded-full bg-black/60 text-studio-text"
+                          className="grid h-8 w-8 place-items-center rounded-full bg-black/60 text-white"
                         >
                           <Star size={15} />
                         </button>
@@ -423,7 +423,7 @@ function Toggle({
         className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-studio-accent" : "bg-studio-highest"}`}
       >
         <motion.span
-          className={`absolute left-1 top-1 h-6 w-6 rounded-full shadow ${on ? "bg-studio" : "bg-studio-text"}`}
+          className={`absolute left-1 top-1 h-6 w-6 rounded-full shadow bg-white`}
           animate={{ x: on ? 24 : 0 }}
           transition={{ type: "spring", stiffness: 600, damping: 34 }}
         />
@@ -456,7 +456,7 @@ function DeleteButton({ productId }: { productId: string }) {
           });
         }}
         className={`flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold transition-colors ${
-          confirm ? "bg-studio-error text-espresso" : "border border-studio-error/50 text-studio-error"
+          confirm ? "bg-studio-error text-white" : "border border-studio-error/50 text-studio-error"
         }`}
       >
         {pending ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}

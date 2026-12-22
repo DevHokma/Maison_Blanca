@@ -49,7 +49,7 @@ export function AccountsView({ accounts }: { accounts: StudioAccount[] }) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed inset-x-4 bottom-6 z-50 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-espresso shadow-lg"
+            className="fixed inset-x-4 bottom-6 z-50 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-white shadow-lg"
           >
             {error}
           </motion.p>
@@ -119,7 +119,7 @@ function AccountCard({
 
   const badges = [
     a.role === "admin" && { label: "Super admin", className: "border border-studio-text/70 text-studio-text" },
-    !a.active && { label: "Bloqué", className: "bg-studio-error text-espresso" },
+    !a.active && { label: "Bloqué", className: "bg-studio-error text-white" },
     a.locked && { label: "Trop d'essais", className: "bg-live text-white" },
     a.active && a.mustChangePin && { label: "Code provisoire", className: "bg-studio-highest text-studio-text" },
   ].filter(Boolean) as { label: string; className: string }[];

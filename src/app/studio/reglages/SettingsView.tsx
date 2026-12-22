@@ -94,7 +94,7 @@ export function SettingsView({ zones, categories }: { zones: StudioZone[]; categ
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-espresso shadow-lg"
+            className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-2xl bg-studio-error px-4 py-3 text-center text-sm font-bold text-white shadow-lg"
           >
             {toast}
           </motion.p>
@@ -426,7 +426,7 @@ function Switch({ on, label, disabled, onChange }: { on: boolean; label: string;
       className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? "bg-studio-accent" : "bg-studio-highest"}`}
     >
       <motion.span
-        className={`absolute left-1 top-1 h-6 w-6 rounded-full shadow ${on ? "bg-studio" : "bg-studio-text"}`}
+        className={`absolute left-1 top-1 h-6 w-6 rounded-full shadow bg-white`}
         animate={{ x: on ? 24 : 0 }}
         transition={{ type: "spring", stiffness: 600, damping: 34 }}
       />
