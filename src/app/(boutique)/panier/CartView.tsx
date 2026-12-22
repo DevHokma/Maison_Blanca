@@ -88,10 +88,9 @@ export function CartView() {
     }
 
     // On ouvre l'onglet WhatsApp tout de suite (dans le clic), sinon le navigateur bloque
-    // la fenêtre ouverte après l'attente du serveur.
-    const win = window.open("", "_blank");
-    win?.document.write(WAITING_PAGE);
-    win?.document.close();
+    // la fenêtre ouverte après l'attente du serveur. En attendant, il montre /envoi :
+    // le sac Maison Blanca tendu au comptoir. Il part ensuite vers WhatsApp.
+    const win = window.open("/envoi", "_blank");
     setBag(lines.map((l) => l.product));
     setSending(true);
     // Le sac 3D reste au moins ce temps à l'écran, pour que les tenues aient le temps d'y tomber.
@@ -508,11 +507,3 @@ function EmptyCart() {
 }
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-
-// Page affichée dans l'onglet WhatsApp ouvert d'avance, le temps que la commande parte.
-const WAITING_PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maison Blanca</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1b1612;color:#fff;font-family:system-ui,sans-serif;text-align:center}
-.w{font-weight:800;font-size:38px;font-stretch:125%;letter-spacing:.02em;margin:0}small{display:block;font-size:14px;color:#b8b0a9;margin-bottom:4px}
-p{font-size:15px;color:#d8d2cc;margin:18px 0 0;line-height:1.5}i{display:inline-block;width:7px;height:7px;margin:22px 4px 0;border-radius:50%;background:#fff;animation:d 1.1s ease-in-out infinite}
-i:nth-child(2){animation-delay:.15s}i:nth-child(3){animation-delay:.3s}@keyframes d{0%,100%{opacity:.25}40%{opacity:1}}</style></head>
-<body><div><small>Maison</small><h1 class="w">BLANCA</h1><p>On envoie ta commande.<br>WhatsApp s'ouvre dans un instant.</p><div><i></i><i></i><i></i></div></div></body></html>`;
