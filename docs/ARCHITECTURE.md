@@ -68,9 +68,47 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
 | `src/components/CatalogProvider.tsx` | Le layout lit `getCatalog()` et le passe aux composants client (`useCatalog()`) |
 | `src/lib/orders-server.ts` | Lecture par `tracking_token`, recherche numéro + 4 chiffres, statuts |
 | `src/lib/order-actions.ts` | Server Actions : `placeOrder`, `findOrder`, `refreshOrderStatuses` |
-| `src/app/suivi/` | `/suivi` (retrouver ma commande) et `/suivi/[token]` (suivi, sans cache) |
+| `src/app/(boutique)/suivi/` | `/suivi` (retrouver ma commande) et `/suivi/[token]` (suivi, sans cache) |
 | `scripts/seed.ts` | Import des tenues de démo (`npx tsx scripts/seed.ts`) |
 
 - Le panier ouvre l'onglet WhatsApp **dans le clic** puis y charge le lien après la réponse du serveur (sinon le navigateur bloque la fenêtre). En cas d'erreur l'onglet est refermé.
 - La page de suivi ne renvoie ni téléphone ni adresse complète, n'est pas indexée et n'envoie pas le lien secret en `Referer`.
 - `PrintArt` affiche `product.images[bodyType]` dès qu'une photo validée existe dans `product_images`.
+
+## Où vit quoi (Phase 3 : Studio)
+| Fichier | Rôle |
+|---|---|
+| `src/app/layout.tsx` | Coquille commune (polices, `Providers`) |
+| `src/app/(boutique)/` | Toutes les pages clientes, avec leur layout (catalogue, barre du bas). Le groupe ne change pas les URL |
+| `src/app/studio/` | Studio vendeuse en mode sombre : `/studio/connexion`, `/studio/nouveau-pin`, `/studio` (tableau de bord), `/studio/admin` (super admin) |
+| `src/proxy.ts` | Sur `/studio/*` seulement : rafraîchit la session Supabase et renvoie vers la connexion |
+| `src/lib/supabase/server.ts` | Client serveur avec la session de la vendeuse (cookies, RLS `is_seller()`) |
+| `src/lib/studio-server.ts` | `getSeller` / `requireSeller` / `requireAdmin` (table `sellers` : actif, rôle, PIN provisoire), `getStudioDashboard()` |
+| `src/lib/pin.ts` | Téléphone → identifiant technique `<tél>@studio.blanca.invalid`, règles du PIN |
+| `src/lib/admin-actions.ts`, `admin-data.ts` | Super admin : créer un compte, nouveau code, bloquer/réactiver, débloquer |
+| `src/lib/studio-actions.ts` | Server Actions : `signIn` (téléphone + PIN, blocage 15 min après 5 essais), `changePin`, `signOut`, `setOrderStatus`, `setLiveOn` (chacune revérifie la vendeuse) |
+| `src/lib/studio-messages.ts` | Messages WhatsApp de la vendeuse vers la cliente, selon le statut |
+| `supabase/migrations/20261217000000_studio.sql` | `cancel_order()` : annule et remet les pièces en stock en une transaction |
+| `supabase/migrations/20261218000000_admin.sql` | Colonnes `phone`, `role`, `active`, `must_change_pin`, blocage ; `is_admin()`, `seller_login_failed()` |
+| `src/app/studio/tenues/` | Liste (`ProductsView`), fiche partagée ajout/modification (`ProductForm`) |
+| `src/lib/studio-products-server.ts`, `studio-product-actions.ts` | Lecture des tenues (brouillons compris) ; `saveProduct`, `setPublished`, `setProductInLive`, `deleteProduct` |
+| `src/lib/upload-photo.ts` | Réduit la photo sur le téléphone puis l'envoie dans le bucket `product-images` (session de la vendeuse) |
+| `public/studio.webmanifest`, `public/studio-sw.js`, `public/studio-icons/` | App installable du Studio ; le service worker ne met rien en cache (écran hors connexion seulement) |
+| `next.config.ts` | En-têtes de sécurité (anti-iframe, nosniff, HSTS…) |
+| `scripts/create-admin.ts` | Crée le tout premier compte super admin (PIN saisi au clavier) |
+| `src/app/studio/reglages/` | Réglages : zones de livraison et catégories |
+| `src/lib/studio-settings-server.ts`, `studio-settings-actions.ts` | Lecture et modification des zones (`delivery_zones`) et des catégories (`categories`) |
+| `src/app/studio/ReceiptSheet.tsx`, `src/lib/receipt-image.ts` | Reçu : image PNG dessinée sur le téléphone (canvas), partage WhatsApp ; texte dans `studio-messages.ts` |
+| `src/lib/rate-limit.ts` | Limite d'essais par empreinte d'appareil (IP hachée) ou par numéro de commande |
+| `supabase/migrations/20261219000000_reglages.sql` | Table `categories` (remplace l'enum), plafond des frais, table `rate_limits` + `rate_limit_hit()` |
+
+- Statuts : Nouvelle → Confirmée → En route → Livrée (en retrait : Confirmée → Retirée). Annulation possible tant que la commande n'est pas livrée ; le stock revient.
+- Le bouton Live pilote le live en cours, sinon le plus récent qui a des tenues ; il invalide le cache `catalog`.
+- Le tableau de bord se recharge toutes les 20 s quand l'onglet est visible (nouvelles commandes pendant le live).
+- Connexion Studio : téléphone + PIN à 6 chiffres sur Supabase Auth (identifiant technique `.invalid`, aucun e-mail ni SMS). Les comptes sont créés par le super admin ; le PIN provisoire part sur WhatsApp et la vendeuse choisit le sien à la 1re connexion. Inscriptions publiques désactivées dans Supabase.
+- Multi-boutiques : pas encore. À faire quand une 2e vendeuse arrive (dupliquer le site, ou ajouter `shop_id`).
+- Photos : la photo d'origine (`product_images.body_type = null`) sert d'image en boutique tant qu'il n'y a pas de photo IA pour la morphologie. Seules les URL de notre bucket sont acceptées ; les fichiers retirés sont supprimés du stockage.
+- Next 16 garde les pages visitées montées (cachées) : pas d'animation de sortie sur une liste qui peut changer pendant qu'on est ailleurs.
+- Catégories : l'identifiant (`slug`) ne change jamais, seul le nom affiché se renomme. Une catégorie qui contient des tenues ne se supprime pas. La boutique n'affiche que les catégories qui ont des tenues en ligne.
+- Zones : le nom sert de clé aux commandes. Une zone déjà utilisée ne se supprime pas, on la met en pause. La zone « Autre ville (expédition) » ne se supprime pas.
+- Limite d'essais : en cas de panne de la base, on laisse passer (ne jamais bloquer une cliente pour une panne).

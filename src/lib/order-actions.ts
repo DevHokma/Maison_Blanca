@@ -5,6 +5,7 @@ import { SIZES, type Size } from "./catalog";
 import { CATALOG_TAG } from "./catalog-server";
 import { createAdminClient } from "./supabase/admin";
 import { findOrderToken, statusesByTokens } from "./orders-server";
+import { rateLimit, visitorKey } from "./rate-limit";
 import type { OrderStatus } from "@/store/shop";
 
 // Ces fonctions sont appelables par n'importe qui (requête POST) : on valide tout,
@@ -69,6 +70,15 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
       l.qty <= 9,
   );
   if (!lines.length || lines.length !== rawLines.length) return invalid("Ton panier n'est pas valide. Recharge la page.");
+
+  // Au plus 8 commandes en 10 minutes par appareil : un robot ne peut pas vider le stock.
+  if (!(await rateLimit(`commande:${await visitorKey()}`, 8, 600))) {
+    return {
+      ok: false,
+      reason: "erreur",
+      message: "Beaucoup de commandes d'un coup ! Attends quelques minutes, ou écris à BLANCA sur WhatsApp.",
+    };
+  }
 
   const supabase = createAdminClient();
 
@@ -157,8 +167,18 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
 export async function findOrder(code: string, last4: string): Promise<{ token: string } | { error: string }> {
   const cleanCode = text(code, 12).toUpperCase().replace(/[\s#]/g, "");
   const cleanLast4 = text(last4, 8).replace(/\D/g, "");
-  // Petit délai fixe : ralentit les essais en série.
-  await new Promise((r) => setTimeout(r, 700));
+  if (!/^A\d{3,8}$/.test(cleanCode) || !/^\d{4}$/.test(cleanLast4)) {
+    return { error: "Indique le numéro (ex : A1001) et les 4 derniers chiffres de ton téléphone." };
+  }
+
+  // Au plus 10 recherches par appareil et 5 par numéro de commande en 15 minutes :
+  // deviner les 4 chiffres d'une commande devient impossible.
+  const tooMany = { error: "Trop d'essais. Attends 15 minutes puis réessaie, ou écris à BLANCA sur WhatsApp." };
+  if (!(await rateLimit(`suivi:${await visitorKey()}`, 10, 900))) return tooMany;
+  if (!(await rateLimit(`suivi-code:${cleanCode}`, 5, 900))) return tooMany;
+
+  // Petit délai fixe : ralentit encore les essais en série.
+  await new Promise((r) => setTimeout(r, 400));
   const token = await findOrderToken(cleanCode, cleanLast4);
   return token ? { token } : { error: "Aucune commande ne correspond. Vérifie le numéro (ex : A1001) et les 4 derniers chiffres." };
 }

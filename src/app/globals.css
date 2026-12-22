@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens issus du design system Stitch « BLANCA Collection » */
+/* Design tokens issus du design system Stitch « BLANCA Collection » (marque renommée Maison Blanca) */
 @theme {
   --color-wine: #7a1e3a;
   --color-wine-deep: #5c0325;
@@ -22,6 +22,17 @@
   --color-outline: #887175;
   --color-outline-soft: #dbc0c4;
   --color-blush: #f8dcdf;
+
+  /* Studio vendeuse : mode sombre « Dark Espresso Studio » (DESIGN_SYSTEM.md, palette dark) */
+  --color-studio: #19120e;
+  --color-studio-card: #261e1a;
+  --color-studio-high: #312824;
+  --color-studio-highest: #3c332e;
+  --color-studio-text: #f0dfd8;
+  --color-studio-muted: #dbc0c4;
+  --color-studio-line: #554245;
+  --color-studio-pink: #ffb1c0;
+  --color-studio-error: #ffb4ab;
 
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-raleway), system-ui, sans-serif;

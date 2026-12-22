@@ -3,7 +3,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { BodyType, Size } from "@/lib/catalog";
-import { COMMUNES } from "@/lib/delivery";
 
 export const RESERVATION_MS = 15 * 60 * 1000;
 
@@ -134,10 +133,6 @@ export const useShop = create<ShopState>()(
       migrate: (state) => {
         const { account: _drop, ...rest } = (state ?? {}) as Partial<ShopState> & { account?: unknown };
         void _drop;
-        // Les anciennes zones (« Intérieur du pays »…) n'existent plus : on revient à Cocody.
-        if (rest.customer && !COMMUNES.some((c) => c.name === rest.customer!.commune)) {
-          rest.customer = { ...rest.customer, commune: "Cocody" };
-        }
         return rest as ShopState;
       },
     },

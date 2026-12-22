@@ -5,17 +5,17 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Bell, Play, QrCode, Search } from "lucide-react";
-import { CATEGORIES } from "@/lib/catalog";
 import { useCatalog } from "@/components/CatalogProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { PrintArt } from "@/components/PrintArt";
 import { CartButton, LiveBadge, Logo, Reveal } from "@/components/ui";
+import { TIKTOK_URL } from "@/lib/shop-info";
 
-type Filter = (typeof CATEGORIES)[number]["id"];
+type Filter = string; // « tout », « nouveautes » ou l'identifiant d'une catégorie
 
 export function HomeView() {
   const router = useRouter();
-  const { products: PRODUCTS, live: LIVE, findByLiveCode, liveProducts } = useCatalog();
+  const { products: PRODUCTS, live: LIVE, categories, findByLiveCode, liveProducts } = useCatalog();
   const [filter, setFilter] = useState<Filter>("tout");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
@@ -27,6 +27,11 @@ export function HomeView() {
   const heroProduct = live[0] ?? PRODUCTS[0];
   if (!heroProduct) return <EmptyShop />;
 
+  const chips = [
+    { id: "tout", label: "Tout" },
+    ...categories,
+    ...(PRODUCTS.some((p) => p.isNew) ? [{ id: "nouveautes", label: "Nouveautés" }] : []),
+  ];
   const products = PRODUCTS.filter((p) =>
     filter === "tout" ? true : filter === "nouveautes" ? p.isNew : p.category === filter,
   );
@@ -169,7 +174,7 @@ export function HomeView() {
             <p className="font-serif text-[17px] font-semibold">{LIVE.nextLive}</p>
           </div>
           <a
-            href="https://www.tiktok.com/@blanca_collection"
+            href={TIKTOK_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full border border-wine px-3 py-2 text-xs font-bold text-wine"
@@ -181,7 +186,7 @@ export function HomeView() {
 
       {/* Catégories */}
       <div id="catalogue" className="no-scrollbar mt-6 flex scroll-mt-20 gap-2 overflow-x-auto px-4">
-        {CATEGORIES.map((c) => {
+        {chips.map((c) => {
           const active = filter === c.id;
           return (
             <button

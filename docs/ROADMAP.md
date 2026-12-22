@@ -22,20 +22,28 @@ Numéro WhatsApp, zones et frais de livraison, paiement à la livraison, pas de 
 - [x] Server Action `placeOrder` (`src/lib/order-actions.ts`) → `place_order()` avant l'envoi WhatsApp ; message clair en cas de rupture ; `updateTag("catalog")` après la commande.
 - [x] Page `/suivi/[token]` : statut, étapes animées, récapitulatif, bouton WhatsApp. Lien ajouté au message et dans « Mes commandes » (statuts rafraîchis).
 - [x] Retrouver une commande (`/suivi`) : numéro + 4 derniers chiffres du téléphone.
-- [ ] Zones de livraison lues depuis `delivery_zones` (aujourd'hui : liste fixe `delivery.ts`, frais revérifiés en base).
+- [x] Zones de livraison lues depuis `delivery_zones` (panier) et réglables dans le Studio (`/studio/reglages`).
 - [ ] « Autres motifs » (`variants`) : pas encore de colonne en base, la section est masquée.
-- [ ] Limiter les essais sur « Retrouver ma commande » (aujourd'hui : délai fixe de 0,7 s).
-- [ ] Invalider le cache (`updateTag("catalog")`) depuis les actions du Studio.
+- [x] Limite d'essais (`rate_limit_hit`) : « Retrouver ma commande » 10 par appareil et 5 par numéro en 15 min ; commandes 8 par appareil en 10 min.
+- [x] Invalider le cache (`updateTag("catalog")`) depuis les actions du Studio (live, annulation).
 - [ ] Réservations des pièces uniques côté serveur (expiration 15 min).
 - ~~Auth cliente~~ : abandonnée (16/12/2026).
 
 ## Phase 3 : Studio vendeuse (`/studio`)
 Maquettes : `design/stitch/studio_nouvelle_tenue`, `design/stitch/studio_tableau_de_bord`.
-- [ ] Connexion vendeuse (protégée).
-- [ ] Tableau de bord : Mode Live, stats du jour, commandes et statuts.
-- [ ] Tenues : liste, ajout/modification, stock par taille, code live, lien TikTok, pièce unique.
+- [x] Connexion vendeuse : téléphone + PIN 6 chiffres, blocage après 5 essais, PIN provisoire puis choix du sien (`/studio/nouveau-pin`).
+- [x] Portail super admin `/studio/admin` : créer les vendeuses, envoyer le code par WhatsApp, nouveau code, bloquer/débloquer. Premier compte : `npx tsx scripts/create-admin.ts <tél> "Nom"`.
+- [ ] Multi-boutiques (autres vendeuses) : quand un 2e client arrive.
+- [x] Tableau de bord : Mode Live, stats du jour, commandes et statuts, WhatsApp vers la cliente, annulation avec remise en stock (`cancel_order`).
+- [ ] Notifications temps réel des nouvelles commandes (Supabase Realtime) : aujourd'hui rechargement toutes les 20 s.
+- [x] Tenues (`/studio/tenues`) : liste avec recherche et filtres, ajout/modification, stock par taille, code live unique, lien TikTok, pièce unique, nouveauté, brouillon/publiée, dans le live, suppression.
+- [x] App installable « BLANCA Studio » (PWA, portée /studio) + connexion automatique au 6e chiffre du code.
+- [x] Réglages (`/studio/reglages`) : communes et frais de livraison (ajout, pause, suppression), catégories créées par la vendeuse (« + Autre » dans la fiche tenue).
+- [x] Reçu de commande : image créée sur le téléphone (partage WhatsApp) ou reçu en texte envoyé à la cliente.
 - [ ] Mannequins : bibliothèque de 6 à 8 mannequins IA.
-- [ ] Upload photo (caméra, galerie, extraction d'image d'une vidéo).
+- [x] Photos : caméra ou galerie, réduites en WebP 1600 px sur le téléphone, 8 max, photo principale au choix. Affichées en boutique tant qu'il n'y a pas de photo IA.
+- [ ] Extraire une image d'une vidéo.
+- [ ] Choisir les couleurs de remplacement (aujourd'hui : selon le motif).
 
 ## Phase 4 : IA d'essayage
 - [ ] Banc d'essai sur 5 vraies tenues : Vertex AI Virtual Try-On, Gemini Image, FASHN (qualité, coût, délai).
