@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { createAdminClient } from "./supabase/admin";
 import { requireAdmin } from "./studio-server";
 import { isWeakPin, normalizeStudioPhone, studioLoginEmail } from "./pin";
+import { authPassword } from "./pin-secret";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -37,7 +38,7 @@ export async function createAccount(_prev: CreateAccountState, formData: FormDat
   const pin = temporaryPin();
   const { data, error } = await admin.auth.admin.createUser({
     email: studioLoginEmail(phone),
-    password: pin,
+    password: authPassword(phone, pin),
     email_confirm: true,
     user_metadata: { name },
   });
@@ -64,7 +65,7 @@ export async function resetPin(userId: string): Promise<AccessResult> {
   if (!account?.phone) return { ok: false, error: "Compte introuvable." };
 
   const pin = temporaryPin();
-  const { error } = await admin.auth.admin.updateUserById(userId, { password: pin });
+  const { error } = await admin.auth.admin.updateUserById(userId, { password: authPassword(account.phone, pin) });
   if (error) return { ok: false, error: "Impossible de changer le code. Réessaie." };
   await admin
     .from("sellers")

@@ -6,6 +6,7 @@ import { createSessionClient } from "./supabase/server";
 import { createAdminClient } from "./supabase/admin";
 import { getSeller, requireSeller, STUDIO_LOGIN, STUDIO_NEW_PIN } from "./studio-server";
 import { PIN_RE, isWeakPin, normalizeStudioPhone, studioLoginEmail } from "./pin";
+import { authPassword, hasPinSecret } from "./pin-secret";
 import { CATALOG_TAG } from "./catalog-server";
 import type { OrderStatus } from "@/store/shop";
 
@@ -42,7 +43,16 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
   if (account && !account.active) return { error: "Ce compte est bloqué.", phone: rawPhone };
 
   const supabase = await createSessionClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: studioLoginEmail(phone), password: pin });
+  const email = studioLoginEmail(phone);
+  let { error } = await supabase.auth.signInWithPassword({ email, password: authPassword(phone, pin) });
+  // Compte créé avant le secret : son mot de passe est encore le PIN. On le passe au nouveau format.
+  if (error && hasPinSecret() && account && error.code === "invalid_credentials") {
+    const legacy = await supabase.auth.signInWithPassword({ email, password: pin });
+    if (!legacy.error) {
+      error = null;
+      await admin.auth.admin.updateUserById(account.user_id, { password: authPassword(phone, pin) });
+    }
+  }
   if (error) {
     if (account) {
       const { data: until } = await admin.rpc("seller_login_failed", { p_user_id: account.user_id });
@@ -85,7 +95,9 @@ export async function changePin(_prev: PinState, formData: FormData): Promise<Pi
   if (isWeakPin(pin)) return { error: "Code trop facile à deviner (ex. 123456, 000000). Choisis-en un autre." };
   if (pin !== confirm) return { error: "Les deux codes ne sont pas identiques." };
 
-  const { error } = await seller.supabase.auth.updateUser({ password: pin });
+  const { data: me } = await createAdminClient().from("sellers").select("phone").eq("user_id", seller.userId).maybeSingle();
+  if (!me?.phone) return { error: "Compte sans numéro : demande un nouveau code à l'administratrice." };
+  const { error } = await seller.supabase.auth.updateUser({ password: authPassword(me.phone, pin) });
   if (error) {
     if (error.code === "same_password") return { error: "Choisis un code différent du code provisoire." };
     return { error: "Impossible d'enregistrer le code. Réessaie." };
