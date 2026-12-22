@@ -83,7 +83,10 @@ const NAV = [
 ];
 
 export function BottomNav() {
-  const path = usePathname();
+  // Sur Vercel, le rendu serveur de l'accueil voit « /index » au lieu de « / » : sans cette
+  // correction, l'onglet Boutique n'est pas allumé côté serveur et React refait la barre (erreur #418).
+  const raw = usePathname();
+  const path = raw === "/index" ? "/" : raw;
   const hidden = path.startsWith("/live") || path.startsWith("/produit") || path.startsWith("/panier") || path.startsWith("/confirmation") || path.startsWith("/suivi/");
   if (hidden) return null;
   return (
