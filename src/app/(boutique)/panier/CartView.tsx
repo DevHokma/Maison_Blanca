@@ -10,6 +10,7 @@ import { EXPEDITION, ZONE_GROUPS, deliveryFee, deliveryPlace } from "@/lib/deliv
 import { PAYMENT_TEXT, POLICY_TEXT } from "@/lib/shop-info";
 import { fcfa, isValidPhoneCI, nowMs } from "@/lib/format";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
+import { waitingPage } from "@/lib/waiting-page";
 import { placeOrder } from "@/lib/order-actions";
 import { OrderSending } from "@/components/OrderSending";
 import type { Product } from "@/lib/catalog";
@@ -88,9 +89,12 @@ export function CartView() {
     }
 
     // On ouvre l'onglet WhatsApp tout de suite (dans le clic), sinon le navigateur bloque
-    // la fenêtre ouverte après l'attente du serveur. En attendant, il montre /envoi :
-    // le sac Maison Blanca tendu au comptoir. Il part ensuite vers WhatsApp.
-    const win = window.open("/envoi", "_blank");
+    // la fenêtre ouverte après l'attente du serveur. Il doit rester vierge (about:blank) :
+    // c'est ce qui permet à Chrome Android d'ouvrir ensuite l'appli WhatsApp et non WhatsApp Web.
+    // En attendant, on y écrit la scène du sac tendu au comptoir.
+    const win = window.open("", "_blank");
+    win?.document.write(waitingPage(window.location.origin));
+    win?.document.close();
     setBag(lines.map((l) => l.product));
     setSending(true);
     // Le sac 3D reste au moins ce temps à l'écran, pour que les tenues aient le temps d'y tomber.
