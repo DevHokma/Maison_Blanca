@@ -218,6 +218,14 @@ rounded:
 
 Motion feels fluid and editorial—never jittery. Taps on size pills, model avatars, and heart icons respond within `120ms`. Full-screen Live snap transitions and drawer reveals decelerate smoothly over `280ms`. Pulsing is strictly reserved for the active `LIVE` broadcast indicator; shimmer loading is used only on AI try-on generation placeholders. Respect `prefers-reduced-motion` and animate only `transform` and `opacity`.
 
+Immersive layer (added 22/12/2026, CSS 3D only, no WebGL, so it stays smooth on entry-level Android):
+- **Opening (`Splash`)**: once per visit, a ring of wax/bogolan fabric panels spins in 3D and flies toward the camera, then the BLANCA letters flip up in relief (2.7 s, tap to skip).
+- **Page transitions (`PageTransition` + `<ViewTransition>`)**: links tagged `nav-forward` turn the page in 3D to the left, `nav-back` to the right; bottom tabs use a recede/rise crossfade. The bottom bar is anchored (`bottom-nav`).
+- **Hero tilt (`useTilt`)**: the Live card follows the phone's gyroscope (Android) or the mouse, ±7°.
+- **Order sending (`OrderSending`)**: full-screen 3D Maison Blanca shopping bag; cart outfits drop into it one by one, then a green scalloped seal pops. The pre-opened WhatsApp tab shows a branded waiting screen.
+- **Loading (`BrandLoader`, `studio/loading.tsx`)**: a 3D spinning "B" coin with shimmering card skeletons.
+- **Errors**: `not-found.tsx` and `(boutique)/error.tsx` show a swinging 3D empty hanger ("Cette tenue s'est envolée"); `global-error.tsx` and `studio/error.tsx` keep the brand look.
+
 ```yaml
 motion:
   state-change:

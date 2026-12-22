@@ -12,6 +12,7 @@ import { CartButton, HeartButton, LiveBadge, haptic } from "@/components/ui";
 import { SizeSheet } from "@/components/SizeSheet";
 import { useAddToCart } from "@/lib/use-add-to-cart";
 import { shareProductLink } from "@/lib/whatsapp";
+import { BACK, FORWARD } from "@/components/PageTransition";
 
 export function LiveFeed() {
   const { live: LIVE, liveProducts } = useCatalog();
@@ -68,7 +69,7 @@ export function LiveFeed() {
     <main className="fixed inset-0 mx-auto max-w-md bg-espresso-deep text-white">
       {/* Barre du haut */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-4 pb-8 pt-[max(env(safe-area-inset-top),14px)]">
-        <Link href="/" aria-label="Retour" className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/30 backdrop-blur-md">
+        <Link href="/" transitionTypes={BACK} aria-label="Retour" className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/30 backdrop-blur-md">
           <ArrowLeft size={20} />
         </Link>
         <div className="flex items-center gap-2">
@@ -253,7 +254,7 @@ function Slide({
           </Line>
           <Line>
             <div className="mt-2 flex items-end justify-between gap-3">
-              <Link href={`/produit/${product.slug}`} className="font-serif text-[30px] font-bold leading-[1.05]">
+              <Link href={`/produit/${product.slug}`} transitionTypes={FORWARD} className="font-serif text-[30px] font-bold leading-[1.05]">
                 {product.name}
               </Link>
               <span className="tabular shrink-0 pb-1 text-lg font-bold text-gold">{fcfa(product.price)}</span>

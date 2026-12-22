@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FindOrderForm } from "./FindOrderForm";
+import { PageTransition } from "@/components/PageTransition";
 
 export const metadata: Metadata = {
   title: "Retrouver ma commande",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <FindOrderForm />;
+  return (
+    <PageTransition>
+      <FindOrderForm />
+    </PageTransition>
+  );
 }

@@ -87,7 +87,10 @@ export function BottomNav() {
   const hidden = path.startsWith("/live") || path.startsWith("/produit") || path.startsWith("/panier") || path.startsWith("/confirmation") || path.startsWith("/suivi/");
   if (hidden) return null;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-4 pb-[max(env(safe-area-inset-bottom),12px)]">
+    <nav
+      style={{ viewTransitionName: "bottom-nav" }}
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-4 pb-[max(env(safe-area-inset-bottom),12px)]"
+    >
       <div className="flex items-center justify-around rounded-full border border-white/60 bg-ivory/75 px-2 py-2 shadow-[0_10px_40px_-12px_rgba(34,26,22,0.35)] backdrop-blur-xl">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? path === "/" : path.startsWith(href);

@@ -23,7 +23,8 @@ src/
     compte/                       Mes commandes et favoris (sur le téléphone, sans compte)
     guide-des-tailles/
   components/                     ui.tsx (Logo, CartButton, BottomNav, HeartButton, FlyLayer…),
-                                  PrintArt (visuel de remplacement), ProductCard, SizeSheet, Splash
+                                  PrintArt (visuel de remplacement), ProductCard, SizeSheet, Splash (ouverture 3D),
+                                  PageTransition, OrderSending (sac 3D), BrandLoader, HangerScene (pages d'erreur)
   lib/                            catalog.ts (données démo), format.ts, whatsapp.ts, delivery.ts (zones et frais),
                                   shop-info.ts (WhatsApp, Wave/OM, textes paiement et retours)
   store/shop.ts                   Zustand

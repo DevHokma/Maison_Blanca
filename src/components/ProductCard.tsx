@@ -10,6 +10,7 @@ import { useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { PrintArt } from "./PrintArt";
 import { HeartButton } from "./ui";
+import { FORWARD } from "./PageTransition";
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const hydrated = useHydrated();
@@ -27,7 +28,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.06, ease: [0.2, 0, 0, 1] }}
       className="overflow-hidden rounded-3xl border border-outline-soft/40 bg-white"
     >
-      <Link href={`/produit/${product.slug}`} className="block">
+      <Link href={`/produit/${product.slug}`} transitionTypes={FORWARD} className="block">
         <div className={`relative ${tall ? "aspect-[3/4.4]" : "aspect-[3/3.7]"} overflow-hidden bg-surface`}>
           <ViewTransition name={`product-${product.slug}`} share="morph" default="none">
             <motion.div className="h-full w-full" whileHover={{ scale: 1.04 }} transition={{ duration: 0.6 }}>
