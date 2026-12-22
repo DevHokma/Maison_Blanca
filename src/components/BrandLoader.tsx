@@ -1,3 +1,5 @@
+import { BrandMark } from "./BrandLogo";
+
 /** Chargement aux couleurs de la marque : une pièce « B » qui tourne en 3D, puis des cartes qui scintillent. */
 export function BrandLoader({ label = "Un instant", cards = true }: { label?: string; cards?: boolean }) {
   return (
@@ -5,9 +7,11 @@ export function BrandLoader({ label = "Un instant", cards = true }: { label?: st
       <div className="flex flex-col items-center">
         <div className="coin-stage h-16 w-16">
           <div className="coin h-16 w-16">
-            <span className="bg-espresso wordmark text-3xl text-white">B</span>
-            <span className="bg-wine text-[11px] font-bold text-white">
-              Maison
+            <span className="bg-wine">
+              <BrandMark tone="light" className="h-9 w-9" />
+            </span>
+            <span className="bg-espresso">
+              <BrandMark tone="light" className="h-9 w-9" />
             </span>
           </div>
         </div>

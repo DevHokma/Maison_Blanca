@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { Heart, Package, Radio, ShoppingCart, Store } from "lucide-react";
 import { useFly, useShop } from "@/store/shop";
+import { BrandLogo } from "./BrandLogo";
 import { useHydrated } from "@/lib/use-hydrated";
 import { fcfa } from "@/lib/format";
 import { SHOP_NAME } from "@/lib/shop-info";
@@ -13,9 +14,8 @@ import { SHOP_NAME } from "@/lib/shop-info";
 /* ---------- Logo ---------- */
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="group flex items-baseline gap-1.5 leading-none" aria-label={`${SHOP_NAME}, accueil`}>
-      <span className={`text-[13px] font-medium ${dark ? "text-white/70" : "text-muted"}`}>Maison</span>
-      <span className={`wordmark text-[22px] ${dark ? "text-white" : "text-espresso"}`}>BLANCA</span>
+    <Link href="/" className="block active:scale-[0.98]" aria-label={`${SHOP_NAME}, accueil`}>
+      <BrandLogo tone={dark ? "light" : "ink"} className="h-9 w-auto" />
     </Link>
   );
 }
@@ -156,49 +156,6 @@ export function HeartButton({ slug, className = "", dark = false }: { slug: stri
         )}
       </AnimatePresence>
     </button>
-  );
-}
-
-/* ---------- Couche d'animation « vole vers le panier » ---------- */
-export function FlyLayer() {
-  const flights = useFly((s) => s.flights);
-  const land = useFly((s) => s.land);
-  return (
-    <div className="pointer-events-none fixed inset-0 z-[60]">
-      {flights.map((f) => {
-        const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-cart-target]"))
-          .map((el) => el.getBoundingClientRect())
-          .filter((r) => r.width > 0);
-        const to = targets[0] ?? new DOMRect(window.innerWidth - 40, 20, 24, 24);
-        const size = Math.min(f.from.width, f.from.height, 140);
-        const startX = f.from.left + f.from.width / 2 - size / 2;
-        const startY = f.from.top + f.from.height / 2 - size / 2;
-        const endX = to.left + to.width / 2 - 10;
-        const endY = to.top + to.height / 2 - 10;
-        return (
-          <motion.div
-            key={f.id}
-            className="absolute left-0 top-0 rounded-2xl shadow-2xl"
-            style={{
-              width: size,
-              height: size,
-              background: `radial-gradient(circle at 35% 35%, ${f.palette[2]} 0 18%, transparent 19%), repeating-radial-gradient(circle at 50% 50%, ${f.palette[1]} 0 6px, ${f.palette[0]} 6px 14px)`,
-            }}
-            initial={{ x: startX, y: startY, scale: 1, opacity: 1, rotate: 0 }}
-            animate={{
-              x: [startX, (startX + endX) / 2, endX],
-              y: [startY, Math.min(startY, endY) - 120, endY],
-              scale: [1, 0.6, 0.12],
-              rotate: [0, -12, 8],
-              opacity: [1, 1, 0.4],
-              borderRadius: ["16px", "40px", "999px"],
-            }}
-            transition={{ duration: 0.75, ease: [0.2, 0, 0, 1] }}
-            onAnimationComplete={() => land(f.id)}
-          />
-        );
-      })}
-    </div>
   );
 }
 

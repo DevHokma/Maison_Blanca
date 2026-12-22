@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { BodyType, Size } from "@/lib/catalog";
+import type { BodyType, Product, Size } from "@/lib/catalog";
 
 export const RESERVATION_MS = 15 * 60 * 1000;
 
@@ -139,10 +139,11 @@ export const useShop = create<ShopState>()(
   ),
 );
 
-/** Petit bus d'évènements pour l'animation « la tenue vole vers le panier ». */
+/** Petit bus d'évènements pour l'animation « la tenue tombe dans le sac ». */
+export type Flight = { id: number; from: DOMRect | null; product: Product; size: Size };
 type FlyState = {
-  flights: { id: number; from: DOMRect; palette: [string, string, string] }[];
-  launch: (from: DOMRect, palette: [string, string, string]) => void;
+  flights: Flight[];
+  launch: (from: DOMRect | null, product: Product, size: Size) => void;
   land: (id: number) => void;
   bump: number;
 };
@@ -151,8 +152,8 @@ let flightId = 0;
 export const useFly = create<FlyState>()((set) => ({
   flights: [],
   bump: 0,
-  launch: (from, palette) =>
-    set((s) => ({ flights: [...s.flights, { id: ++flightId, from, palette }] })),
+  // Une seule scène à la fois : un nouvel ajout remplace la scène en cours.
+  launch: (from, product, size) => set({ flights: [{ id: ++flightId, from, product, size }] }),
   land: (id) =>
     set((s) => ({ flights: s.flights.filter((f) => f.id !== id), bump: s.bump + 1 })),
 }));

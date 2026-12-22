@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { SHOP_NAME, SITE_URL } from "@/lib/shop-info";
+import { BLANCA_PATH, MAISON_PATH } from "@/components/brand-paths";
 
 /** Aperçus de liens (WhatsApp, TikTok, Facebook…) : 1200 × 630, aux couleurs de Maison Blanca. */
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -10,6 +11,11 @@ export const OG_SIZE = { width: 1200, height: 630 };
 const INK = "#1b1612";
 const MUTED = "#6f6862";
 const WINE = "#6b0f2e";
+
+/** Logo horizontal (monogramme + Maison BLANCA) en SVG, pour le générateur d'aperçus. */
+const LOGO = `data:image/svg+xml;base64,${Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 673 120"><g fill="${WINE}"><rect x="6" y="6" width="26" height="108" rx="3"/><rect x="28" y="28" width="24" height="64"/><circle cx="52" cy="34" r="28"/><circle cx="56" cy="83" r="31"/></g><g fill="none" stroke="#fff" stroke-width="5"><circle cx="52" cy="34" r="16"/><circle cx="56" cy="83" r="18"/></g><g fill="#c9a45c"><circle cx="52" cy="34" r="6"/><circle cx="56" cy="83" r="7"/></g><path d="${MAISON_PATH}" fill="${MUTED}" transform="translate(126 32) scale(0.34)"/><path d="${BLANCA_PATH}" fill="${INK}" transform="translate(124 114)"/></svg>`,
+).toString("base64")}`;
 
 export async function ogFonts() {
   const dir = join(process.cwd(), "src/assets/fonts");
@@ -96,10 +102,8 @@ export function OgCard({
         )}
       </div>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "56px 64px" }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-          <span style={{ fontSize: 24, color: MUTED }}>Maison</span>
-          <span style={{ fontFamily: "ArchivoWide", fontSize: 44, letterSpacing: 1 }}>BLANCA</span>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- rendu d'image côté serveur */}
+        <img src={LOGO} width={404} height={72} alt="" />
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 26, color: WINE }}>{kicker}</div>
           <div style={{ fontFamily: "ArchivoWide", fontSize: title.length > 22 ? 50 : 60, lineHeight: 1.05, marginTop: 12, letterSpacing: -1 }}>

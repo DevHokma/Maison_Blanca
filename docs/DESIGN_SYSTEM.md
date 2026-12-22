@@ -17,6 +17,15 @@ Maison Blanca is an inclusive Ivorian women's fashion house ("Pour toutes", size
 
 The seller Studio keeps its white background, black text mode (tokens `studio-*` in `globals.css`) and inherits Archivo automatically.
 
+## Logo
+
+The brand is a lockup, not typed text (`src/components/BrandLogo.tsx`, vector paths in `brand-paths.ts`, generated once from Archivo Black at width 125 with opentype.js so it renders the same everywhere):
+
+- **Monogram**: a "B" built from a stem and two wax "eyes" (concentric circles, the signature motif of the prints): wine body, white ring, gold centre. On dark or wine backgrounds it turns white with wine rings (`tone="light"`).
+- **Horizontal** (headers): monogram, then "Maison" small and muted above a heavy, wide BLANCA.
+- **Stacked** (opening, bag, error pages): monogram centred above "Maison" and BLANCA.
+- App icons (`src/app/icon.svg`, `apple-icon.png`, `favicon.ico`) use the white monogram on a wine tile. Share images embed the horizontal logo.
+
 ## Colors
 
 ```yaml
@@ -77,7 +86,8 @@ Radii follow hierarchy: `28px` for the hero and the buy bar, `20 to 24px` for ph
 Motion feels fluid and editorial—never jittery. Taps on size pills, model avatars, and heart icons respond within `120ms`. Full-screen Live snap transitions and drawer reveals decelerate smoothly over `280ms`. Pulsing is strictly reserved for the active live indicator; shimmer is only used on loading skeletons. No staggered fade-up on lists, no rotating glows, no confetti, no grain overlay. Respect `prefers-reduced-motion` and animate only `transform` and `opacity`.
 
 Immersive layer (added 22/12/2026, CSS 3D only, no WebGL, so it stays smooth on entry-level Android):
-- **Opening (`Splash`)**: once per visit, on an ink background, a ring of wax/bogolan fabric panels spins in 3D and flies toward the camera, then the BLANCA wordmark letters flip up (2.7 s, tap to skip).
+- **Opening (`Splash`)**: once per visit, the camera pushes in 3D through floating wax ribbons (`public/brand/ouverture.webp`, generated with Higgsfield, 64 KB), then the monogram builds itself (stem rises, the two wax eyes bloom, rings draw, gold dots pop) and the BLANCA letters rise one by one (3 s, tap to skip).
+- **Add to cart (`BagDrop`)**: a real 3D-rendered paper bag (`public/brand/sac.webp`, generated with Higgsfield, cut out, 17 KB) rises with the logo printed on it; the outfit spins in 3D above it and drops inside, passing behind the front panel (the image is drawn twice, the front copy clipped at the rim); the bag takes the weight, shows "Dans ton sac", then flies to the cart icon.
 - **Page transitions (`PageTransition` + `<ViewTransition>`)**: links tagged `nav-forward` turn the page in 3D to the left, `nav-back` to the right; bottom tabs use a recede/rise crossfade. The bottom bar is anchored (`bottom-nav`).
 - **Hero tilt (`useTilt`)**: the Live card follows the phone's gyroscope (Android) or the mouse, ±7°.
 - **Order sending (`OrderSending`)**: full-screen 3D Maison Blanca shopping bag; cart outfits drop into it one by one, then a green scalloped seal pops. The pre-opened WhatsApp tab shows a branded waiting screen.

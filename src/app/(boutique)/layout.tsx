@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { BottomNav, FlyLayer } from "@/components/ui";
+import { BottomNav } from "@/components/ui";
+import { BagDrop } from "@/components/BagDrop";
 import { Splash } from "@/components/Splash";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { getCatalog } from "@/lib/catalog-server";
@@ -15,7 +16,7 @@ export default async function BoutiqueLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <BottomNav />
       </Suspense>
-      <FlyLayer />
+      <BagDrop />
     </CatalogProvider>
   );
 }
