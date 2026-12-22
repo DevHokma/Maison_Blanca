@@ -73,11 +73,11 @@ export function InstallStudio() {
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          className="rounded-2xl border border-gold/40 bg-studio-card p-4"
+          className="rounded-2xl border border-studio-text/40 bg-studio-card p-4"
         >
           <div className="flex items-start gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/studio-icons/icon-192.png" alt="" width={44} height={44} className="rounded-xl" />
+            <img src="/studio-icons/blanca-studio-192.png" alt="" width={44} height={44} className="rounded-xl" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Installe le Studio sur ton téléphone</p>
               <p className="mt-0.5 text-sm text-studio-muted">Une icône sur l&apos;écran d&apos;accueil, comme une vraie app.</p>
@@ -102,7 +102,7 @@ export function InstallStudio() {
             <button
               type="button"
               onClick={install}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3 font-bold text-espresso"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-studio-accent py-3 font-bold text-studio-on-accent"
             >
               <Download size={16} /> Installer l&apos;app
             </button>

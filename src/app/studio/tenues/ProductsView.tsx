@@ -52,7 +52,7 @@ export function ProductsView({ products, liveOn }: { products: StudioProduct[]; 
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Nom ou code live (R12…)"
           aria-label="Chercher une tenue"
-          className="w-full rounded-full border border-studio-line bg-studio-card py-3 pl-11 pr-4 text-base text-studio-text outline-none placeholder:text-studio-muted/60 focus:border-gold"
+          className="w-full rounded-full border border-studio-line bg-studio-card py-3 pl-11 pr-4 text-base text-studio-text outline-none placeholder:text-studio-muted/60 focus:border-studio-text"
         />
       </label>
 
@@ -67,13 +67,13 @@ export function ProductsView({ products, liveOn }: { products: StudioProduct[]; 
               aria-pressed={active}
               onClick={() => setFilter(f.id)}
               className={`relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${
-                active ? "text-white" : "border border-studio-line/60 bg-studio-card text-studio-text"
+                active ? "text-studio-on-accent" : "border border-studio-line/60 bg-studio-card text-studio-text"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="tenues-filter"
-                  className="absolute inset-0 rounded-full bg-wine"
+                  className="absolute inset-0 rounded-full bg-studio-accent"
                   transition={{ type: "spring", stiffness: 500, damping: 38 }}
                 />
               )}
@@ -141,7 +141,7 @@ function ProductRow({ product: p, liveOn, onError }: { product: StudioProduct; l
         <div className="flex min-w-0 flex-col gap-1 py-0.5">
           <p className="truncate font-semibold leading-tight">{p.name}</p>
           <p className="text-sm">
-            {p.liveCode && <span className="font-mono font-semibold text-gold">{p.liveCode} · </span>}
+            {p.liveCode && <span className="font-mono font-semibold text-studio-text">{p.liveCode} · </span>}
             <span className="tabular">{fcfa(p.price)}</span>
           </p>
           <p className={`text-xs ${stock === 0 ? "font-semibold text-studio-error" : "text-studio-muted"}`}>
@@ -150,7 +150,7 @@ function ProductRow({ product: p, liveOn, onError }: { product: StudioProduct; l
           </p>
           <div className="mt-auto flex flex-wrap gap-1.5">
             {!p.published && <span className="rounded-full bg-studio-highest px-2 py-0.5 text-[11px] font-semibold">Brouillon</span>}
-            {p.isNew && <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] font-semibold text-gold">Nouveau</span>}
+            {p.isNew && <span className="rounded-full bg-studio-text/15 px-2 py-0.5 text-[11px] font-semibold text-studio-text">Nouveau</span>}
             {p.photos.length === 0 && <span className="rounded-full bg-studio-high px-2 py-0.5 text-[11px] text-studio-muted">Sans photo</span>}
           </div>
         </div>

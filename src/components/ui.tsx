@@ -8,7 +8,7 @@ import { Heart, Home, PlayCircle, ShoppingBag, ReceiptText } from "lucide-react"
 import { useFly, useShop } from "@/store/shop";
 import { useHydrated } from "@/lib/use-hydrated";
 import { fcfa } from "@/lib/format";
-import { SHOP_NAME, SHOP_SLOGAN } from "@/lib/shop-info";
+import { SHOP_NAME } from "@/lib/shop-info";
 
 /* ---------- Logo ---------- */
 export function Logo({ dark = false }: { dark?: boolean }) {
@@ -21,9 +21,6 @@ export function Logo({ dark = false }: { dark?: boolean }) {
         className={`font-serif text-[26px] font-bold tracking-[0.06em] ${dark ? "text-ivory" : "text-wine"}`}
       >
         BLANCA
-      </span>
-      <span className={`mt-0.5 block text-[11px] font-semibold tracking-wide ${dark ? "text-ivory/70" : "text-muted"}`}>
-        {SHOP_SLOGAN}
       </span>
     </Link>
   );

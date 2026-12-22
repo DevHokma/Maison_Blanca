@@ -2,7 +2,7 @@
 
 import { fcfa } from "./format";
 import { formatPhone } from "./pin";
-import { MOBILE_MONEY_NUMBER, SHOP_SLOGAN, trackingUrl } from "./shop-info";
+import { MOBILE_MONEY_NUMBER, trackingUrl } from "./shop-info";
 import { isPaid } from "./studio-messages";
 import type { StudioOrder } from "./studio-server";
 
@@ -73,7 +73,7 @@ export async function receiptImage(o: StudioOrder): Promise<Blob> {
   ctx.fillText("BLANCA", PAD, 148);
   ctx.fillStyle = C.pink;
   ctx.font = `600 30px ${sans}`;
-  ctx.fillText(`Reçu de commande · ${SHOP_SLOGAN}`, PAD, 204);
+  ctx.fillText("Reçu de commande", PAD, 204);
 
   let y = 330;
   const right = (text: string, yy: number) => {

@@ -72,7 +72,7 @@ function CreateForm({ onCreated }: { onCreated: (a: Access) => void }) {
   return (
     <section aria-label="Nouvelle vendeuse" className="rounded-2xl border border-studio-line/60 bg-studio-card p-4">
       <h1 className="flex items-center gap-2 font-serif text-lg font-semibold">
-        <UserPlus size={18} className="text-gold" /> Nouvelle vendeuse
+        <UserPlus size={18} className="text-studio-text" /> Nouvelle vendeuse
       </h1>
       <p className="mt-1 text-sm text-studio-muted">Un code provisoire est créé ; tu le lui envoies sur WhatsApp.</p>
       <form action={action} className="mt-4 flex flex-col gap-4">
@@ -118,7 +118,7 @@ function AccountCard({
     });
 
   const badges = [
-    a.role === "admin" && { label: "Super admin", className: "bg-gold text-espresso" },
+    a.role === "admin" && { label: "Super admin", className: "border border-studio-text/70 text-studio-text" },
     !a.active && { label: "Bloqué", className: "bg-studio-error text-espresso" },
     a.locked && { label: "Trop d'essais", className: "bg-live text-white" },
     a.active && a.mustChangePin && { label: "Code provisoire", className: "bg-studio-highest text-studio-text" },
@@ -139,7 +139,7 @@ function AccountCard({
           </p>
           <p className="font-mono text-sm text-studio-muted">{a.phone ? formatPhone(a.phone) : "sans numéro"}</p>
         </div>
-        {a.role === "admin" && <ShieldCheck size={18} className="shrink-0 text-gold" />}
+        {a.role === "admin" && <ShieldCheck size={18} className="shrink-0 text-studio-text" />}
       </div>
       {badges.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
@@ -152,7 +152,7 @@ function AccountCard({
       )}
       {!a.isMe && (
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" disabled={pending || !a.phone} onClick={newCode} className={`${btn} bg-wine text-white`}>
+          <button type="button" disabled={pending || !a.phone} onClick={newCode} className={`${btn} bg-studio-accent text-studio-on-accent`}>
             <KeyRound size={14} /> Nouveau code
           </button>
           {a.locked ? (
@@ -207,7 +207,7 @@ function AccessSheet({ access, onClose }: { access: Access; onClose: () => void 
           {access.name} · <span className="font-mono">{formatPhone(access.phone)}</span>
         </p>
         <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-studio-muted">Code provisoire</p>
-        <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.3em] text-gold" data-testid="temp-pin">
+        <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.3em] text-studio-text" data-testid="temp-pin">
           {access.pin}
         </p>
         <p className="mt-3 text-xs text-studio-muted">

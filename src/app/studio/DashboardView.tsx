@@ -25,9 +25,9 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 const STATUS_CHIP: Record<OrderStatus, { label: string; className: string }> = {
-  envoyee: { label: "Nouvelle", className: "bg-wine text-white" },
+  envoyee: { label: "Nouvelle", className: "bg-studio-accent text-studio-on-accent" },
   confirmee: { label: "Confirmée", className: "bg-studio-highest text-studio-text" },
-  en_route: { label: "En route", className: "bg-gold text-espresso" },
+  en_route: { label: "En route", className: "border border-studio-text/70 text-studio-text" },
   livree: { label: "Livrée", className: "bg-whatsapp text-white" },
   annulee: { label: "Annulée", className: "bg-studio-high text-studio-muted line-through" },
 };
@@ -75,7 +75,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-studio-line/50 bg-studio/90 px-4 py-3 backdrop-blur-md">
         <div className="leading-none">
           <p className="font-serif text-[24px] font-bold tracking-[0.04em]">
-            BLANCA <span className="text-gold">Studio</span>
+            BLANCA <span className="text-studio-text">Studio</span>
           </p>
           <p className="mt-1 text-xs text-studio-muted">Espace vendeuse · {data.sellerName}</p>
         </div>
@@ -84,7 +84,7 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
             <Link
               href="/studio/admin"
               aria-label="Comptes du Studio"
-              className="grid h-11 w-11 place-items-center rounded-full border border-studio-line text-gold"
+              className="grid h-11 w-11 place-items-center rounded-full border border-studio-line text-studio-text"
             >
               <Users size={18} />
             </Link>
@@ -121,13 +121,13 @@ export function DashboardView({ data }: { data: StudioDashboard }) {
                 aria-pressed={active}
                 onClick={() => setTab(t.id)}
                 className={`relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                  active ? "text-white" : "border border-studio-line/60 bg-studio-card text-studio-text"
+                  active ? "text-studio-on-accent" : "border border-studio-line/60 bg-studio-card text-studio-text"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="studio-tab"
-                    className="absolute inset-0 rounded-full bg-wine"
+                    className="absolute inset-0 rounded-full bg-studio-accent"
                     transition={{ type: "spring", stiffness: 500, damping: 38 }}
                   />
                 )}
@@ -233,7 +233,7 @@ function Stat({ label, value, hint, gold }: { label: string; value: string; hint
     <article className="flex flex-col gap-1 rounded-2xl border border-studio-line/40 bg-studio-card p-3">
       <span className="text-[11px] font-semibold text-studio-muted">{label}</span>
       <span
-        className={`tabular leading-tight ${gold ? "text-[15px] font-bold text-gold" : "font-serif text-2xl font-semibold"}`}
+        className={`tabular leading-tight ${gold ? "text-[15px] font-bold text-studio-text" : "font-serif text-2xl font-semibold"}`}
       >
         {value}
       </span>
@@ -282,7 +282,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-baseline gap-2">
-          <span className="font-mono text-base font-semibold text-gold">#{o.code}</span>
+          <span className="font-mono text-base font-semibold text-studio-text">#{o.code}</span>
           <span className="text-xs text-studio-muted">{o.when}</span>
         </div>
         <span className={`rounded-full px-3 py-0.5 text-xs font-semibold ${chip.className}`}>{chip.label}</span>
@@ -292,7 +292,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
         <p className="min-w-0 truncate font-semibold">
           {o.customerName} <span className="font-normal text-studio-muted">· {o.place}</span>
         </p>
-        <p className="tabular shrink-0 font-bold text-gold">{fcfa(o.total)}</p>
+        <p className="tabular shrink-0 font-bold text-studio-text">{fcfa(o.total)}</p>
       </div>
 
       <ul className="flex flex-col gap-0.5 text-sm text-studio-muted">
@@ -329,7 +329,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
             type="button"
             disabled={pending}
             onClick={() => move(step.to)}
-            className="flex items-center justify-center gap-1.5 rounded-full bg-wine py-2.5 text-sm font-bold text-white disabled:opacity-70"
+            className="flex items-center justify-center gap-1.5 rounded-full bg-studio-accent py-2.5 text-sm font-bold text-studio-on-accent disabled:opacity-70"
           >
             {pending && <Loader2 size={14} className="animate-spin" />}
             {step.label}
@@ -338,7 +338,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
           <button
             type="button"
             onClick={() => setReceipt(o)}
-            className="flex items-center justify-center gap-1.5 rounded-full border border-gold/70 py-2.5 text-sm font-bold text-gold"
+            className="flex items-center justify-center gap-1.5 rounded-full border border-studio-text/70 py-2.5 text-sm font-bold text-studio-text"
           >
             <ReceiptText size={15} /> Reçu
           </button>
@@ -349,7 +349,7 @@ function OrderCard({ order: o, onError }: { order: StudioOrder; onError: (e: str
           href={customerWhatsappLink(o)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-full bg-whatsapp py-2.5 text-sm font-bold text-white"
+          className="flex items-center justify-center gap-1.5 rounded-full bg-whatsapp py-2.5 text-sm font-bold text-studio-on-accent"
         >
           <WhatsAppIcon size={16} /> WhatsApp
         </a>
