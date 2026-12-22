@@ -23,16 +23,19 @@
   --color-outline-soft: #dbc0c4;
   --color-blush: #f8dcdf;
 
-  /* Studio vendeuse : mode sombre « Dark Espresso Studio » (DESIGN_SYSTEM.md, palette dark) */
-  --color-studio: #19120e;
-  --color-studio-card: #261e1a;
-  --color-studio-high: #312824;
-  --color-studio-highest: #3c332e;
-  --color-studio-text: #f0dfd8;
-  --color-studio-muted: #dbc0c4;
-  --color-studio-line: #554245;
-  --color-studio-pink: #ffb1c0;
+  /* Studio vendeuse : mode sombre « noir et blanc doux » (choisi par la cliente le 22/12/2026) */
+  --color-studio: #121212;
+  --color-studio-card: #1c1c1c;
+  --color-studio-high: #262626;
+  --color-studio-highest: #333333;
+  --color-studio-text: #f2f2f0;
+  --color-studio-muted: #a6a6a3;
+  --color-studio-line: #3a3a3a;
+  --color-studio-pink: #e4e4e1;
   --color-studio-error: #ffb4ab;
+  /* Boutons principaux du Studio : blanc doux, texte noir doux */
+  --color-studio-accent: #f2f2f0;
+  --color-studio-on-accent: #121212;
 
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-raleway), system-ui, sans-serif;

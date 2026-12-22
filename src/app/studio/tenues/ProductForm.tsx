@@ -16,7 +16,7 @@ const MAX_PHOTOS = 8;
 type Photo = { key: string; id?: string; url: string; uploading?: boolean };
 
 const field =
-  "mt-1.5 w-full rounded-xl border border-studio-line bg-studio-card px-4 py-3 text-base text-studio-text outline-none transition-colors placeholder:text-studio-muted/50 focus:border-gold";
+  "mt-1.5 w-full rounded-xl border border-studio-line bg-studio-card px-4 py-3 text-base text-studio-text outline-none transition-colors placeholder:text-studio-muted/50 focus:border-studio-text";
 const labelCls = "block text-sm font-semibold text-studio-muted";
 
 function looksLikeTikTok(v: string) {
@@ -128,7 +128,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
                     </span>
                   )}
                   {i === 0 && !p.uploading && (
-                    <span className="absolute bottom-1.5 left-1.5 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-espresso">
+                    <span className="absolute bottom-1.5 left-1.5 rounded-full bg-studio-accent px-2 py-0.5 text-[10px] font-bold text-studio-on-accent">
                       Principale
                     </span>
                   )}
@@ -147,7 +147,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
                           type="button"
                           aria-label="Mettre en photo principale"
                           onClick={() => setPhotos((ps) => [p, ...ps.filter((x) => x.key !== p.key)])}
-                          className="grid h-8 w-8 place-items-center rounded-full bg-black/60 text-gold"
+                          className="grid h-8 w-8 place-items-center rounded-full bg-black/60 text-studio-text"
                         >
                           <Star size={15} />
                         </button>
@@ -159,7 +159,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
             </AnimatePresence>
             {photos.length < MAX_PHOTOS && (
               <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-studio-line text-center text-xs font-semibold text-studio-muted">
-                <Camera size={24} className="text-gold" />
+                <Camera size={24} className="text-studio-text" />
                 Caméra
                 <br />
                 ou galerie
@@ -300,7 +300,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
                     type="button"
                     aria-label={`Ajouter une pièce en ${s}`}
                     onClick={() => setStock((st) => ({ ...st, [s]: Math.min(999, st[s] + 1) }))}
-                    className="grid h-9 w-9 place-items-center rounded-full bg-wine text-white"
+                    className="grid h-9 w-9 place-items-center rounded-full bg-studio-accent text-studio-on-accent"
                   >
                     <Plus size={15} />
                   </button>
@@ -360,7 +360,7 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
           <button
             type="submit"
             disabled={pending || uploading}
-            className="flex items-center justify-center gap-2 rounded-full bg-wine py-4 font-bold text-white disabled:opacity-70"
+            className="flex items-center justify-center gap-2 rounded-full bg-studio-accent py-4 font-bold text-studio-on-accent disabled:opacity-70"
           >
             {(pending || uploading) && <Loader2 size={18} className="animate-spin" />}
             {uploading ? "Envoi des photos…" : pending ? "Enregistrement…" : editing ? "Enregistrer" : flags.published ? "Publier la tenue" : "Enregistrer le brouillon"}
@@ -381,7 +381,7 @@ function Chips<T extends string>({ choices, value, onChange }: { choices: { id: 
           aria-pressed={c.id === value}
           onClick={() => onChange(c.id)}
           className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-            c.id === value ? "bg-wine text-white" : "border border-studio-line/60 bg-studio-card text-studio-text"
+            c.id === value ? "bg-studio-accent text-studio-on-accent" : "border border-studio-line/60 bg-studio-card text-studio-text"
           }`}
         >
           {c.label}
@@ -420,10 +420,10 @@ function Toggle({
         aria-checked={on}
         aria-label={label}
         onClick={() => setFlags((f) => ({ ...f, [name]: !f[name] }))}
-        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-gold" : "bg-studio-highest"}`}
+        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-studio-accent" : "bg-studio-highest"}`}
       >
         <motion.span
-          className="absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow"
+          className={`absolute left-1 top-1 h-6 w-6 rounded-full shadow ${on ? "bg-studio" : "bg-studio-text"}`}
           animate={{ x: on ? 24 : 0 }}
           transition={{ type: "spring", stiffness: 600, damping: 34 }}
         />

@@ -17,7 +17,7 @@ export default function StudioProductsPage() {
         </div>
         <Link
           href="/studio/tenues/nouvelle"
-          className="inline-flex items-center gap-1.5 rounded-full bg-wine px-4 py-2.5 text-sm font-bold text-white"
+          className="inline-flex items-center gap-1.5 rounded-full bg-studio-accent px-4 py-2.5 text-sm font-bold text-studio-on-accent"
         >
           <Plus size={16} /> Tenue
         </Link>

@@ -30,10 +30,10 @@ export function StudioNav() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${active ? "text-gold" : "text-studio-muted"}`}
+              className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${active ? "text-studio-text" : "text-studio-muted"}`}
             >
               {active && (
-                <motion.span layoutId="studio-nav" className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-gold" />
+                <motion.span layoutId="studio-nav" className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-studio-accent" />
               )}
               <Icon size={21} strokeWidth={active ? 2.2 : 1.8} />
               {label}

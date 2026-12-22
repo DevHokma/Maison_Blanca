@@ -7,7 +7,7 @@ import { signIn, type SignInState } from "@/lib/studio-actions";
 import { normalizeStudioPhone } from "@/lib/pin";
 
 export const studioField =
-  "mt-1.5 w-full rounded-xl border border-studio-line bg-studio-card px-4 py-3.5 text-base text-studio-text outline-none transition-colors placeholder:text-studio-muted/50 focus:border-gold";
+  "mt-1.5 w-full rounded-xl border border-studio-line bg-studio-card px-4 py-3.5 text-base text-studio-text outline-none transition-colors placeholder:text-studio-muted/50 focus:border-studio-text";
 
 export function StudioAlert({ message }: { message?: string }) {
   return (
@@ -33,7 +33,7 @@ export function SubmitButton({ pending, label, pendingLabel }: { pending: boolea
     <button
       type="submit"
       disabled={pending}
-      className="mt-2 flex items-center justify-center gap-2 rounded-full bg-wine px-6 py-4 font-bold text-white transition-opacity disabled:opacity-70"
+      className="mt-2 flex items-center justify-center gap-2 rounded-full bg-studio-accent px-6 py-4 font-bold text-studio-on-accent transition-opacity disabled:opacity-70"
     >
       {pending && <Loader2 size={18} className="animate-spin" />}
       {pending ? pendingLabel : label}

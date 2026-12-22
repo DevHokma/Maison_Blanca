@@ -7,7 +7,7 @@ description: "An ultra-modern, editorial mobile-first fashion design system for 
 
 Maison Blanca is an inclusive Ivorian women's fashion house ("Pour toutes", sizes S to 4XL) selling long jumpsuits, maxi dresses, and two-piece sets in wax, bogolan, and tie-dye prints. Customers discover outfits on TikTok Lives and tap a link to land directly in a fast, no-install mobile web app that feels like a curated fashion editorial paired with the immediacy of a vertical video feed.
 
-The customer storefront uses a warm, sun-drenched **Light Editorial** aesthetic—ivory surfaces, deep espresso typography, burgundy wine primary actions, terracotta print accents, and brushed gold details. The seller back-office studio shifts into a focused **Dark Espresso Studio** mode so managing live inventory, AI try-on models, and WhatsApp orders feels calm and tactile in any lighting.
+The customer storefront uses a warm, sun-drenched **Light Editorial** aesthetic—ivory surfaces, deep espresso typography, burgundy wine primary actions, terracotta print accents, and brushed gold details. The seller back-office studio shifts into a focused **soft black and white** dark mode (tokens `studio-*` in `globals.css`: soft black `#121212` surfaces, soft white `#f2f2f0` text and primary buttons; WhatsApp green, Live red and error colors kept for meaning). Chosen by the client on 22/12/2026, replacing the former Dark Espresso palette.
 
 ## Colors
 

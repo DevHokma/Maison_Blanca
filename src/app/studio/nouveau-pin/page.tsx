@@ -10,7 +10,7 @@ export default function NewPinPage() {
   return (
     <main className="flex min-h-dvh flex-col justify-center px-6 pb-16">
       <p className="font-serif text-[34px] font-bold leading-none tracking-[0.04em]">
-        BLANCA <span className="text-gold">Studio</span>
+        BLANCA <span className="text-studio-text">Studio</span>
       </p>
       <Suspense fallback={<div className="mt-10 h-72 animate-pulse rounded-2xl bg-studio-card" />}>
         <Greeting />

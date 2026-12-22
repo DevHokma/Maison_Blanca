@@ -18,7 +18,7 @@ import {
 import type { StudioCategory, StudioZone } from "@/lib/studio-settings-server";
 
 const field =
-  "w-full rounded-xl border border-studio-line bg-studio-card px-4 py-3 text-base text-studio-text outline-none transition-colors placeholder:text-studio-muted/50 focus:border-gold";
+  "w-full rounded-xl border border-studio-line bg-studio-card px-4 py-3 text-base text-studio-text outline-none transition-colors placeholder:text-studio-muted/50 focus:border-studio-text";
 const STEP = 500;
 
 type Run = (action: () => Promise<SettingsResult>, onOk?: () => void) => void;
@@ -108,7 +108,7 @@ function SectionTitle({ icon, title, hint }: { icon: React.ReactNode; title: str
   return (
     <div>
       <h2 className="flex items-center gap-2 font-serif text-xl font-semibold">
-        <span className="text-gold">{icon}</span>
+        <span className="text-studio-text">{icon}</span>
         {title}
       </h2>
       <p className="mt-1 text-sm text-studio-muted">{hint}</p>
@@ -144,7 +144,7 @@ function ZoneRow({ zone: z, setToast }: { zone: StudioZone; setToast: (t: string
               {z.active ? (z.orders ? `${z.orders} commande${z.orders > 1 ? "s" : ""}` : "Aucune commande") : "En pause : invisible au panier"}
             </span>
           </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-studio-high px-3 py-1.5 text-sm font-bold text-gold tabular-nums">
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-studio-high px-3 py-1.5 text-sm font-bold text-studio-text tabular-nums">
             {z.fee ? fcfa(z.fee).replace(/\s*FCFA$/, " F") : "Gratuit"}
             <ChevronDown size={14} className={`text-studio-muted transition-transform ${open ? "rotate-180" : ""}`} />
           </span>
@@ -191,7 +191,7 @@ function ZoneRow({ zone: z, setToast }: { zone: StudioZone; setToast: (t: string
               type="button"
               disabled={pending || fee === z.fee}
               onClick={() => run(() => setZoneFee(z.name, fee), () => setOpen(false))}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-wine px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-studio-accent px-4 py-3 text-sm font-bold text-studio-on-accent disabled:opacity-50"
             >
               {pending ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
               Enregistrer {fcfa(fee)}
@@ -257,7 +257,7 @@ function AddZone({ setToast }: { setToast: (t: string) => void }) {
               setFee(g === "abidjan" ? 1000 : 2000);
             }}
             className={`flex-1 rounded-full px-3 py-2.5 text-sm font-semibold ${
-              group === g ? "bg-wine text-white" : "border border-studio-line/60 bg-studio-high text-studio-text"
+              group === g ? "bg-studio-accent text-studio-on-accent" : "border border-studio-line/60 bg-studio-high text-studio-text"
             }`}
           >
             {ZONE_GROUPS[g]}
@@ -290,7 +290,7 @@ function AddZone({ setToast }: { setToast: (t: string) => void }) {
         <button
           type="submit"
           disabled={pending || name.trim().length < 2}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-wine px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-studio-accent px-4 py-3 text-sm font-bold text-studio-on-accent disabled:opacity-50"
         >
           {pending ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
           Ajouter
@@ -356,7 +356,7 @@ function CategoryRow({ category: c, setToast }: { category: StudioCategory; setT
             <button
               type="submit"
               disabled={pending || label.trim() === c.label || label.trim().length < 2}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-wine px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-studio-accent px-4 py-3 text-sm font-bold text-studio-on-accent disabled:opacity-50"
             >
               {pending ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
               Renommer
@@ -391,7 +391,7 @@ function AddCategory({ setToast }: { setToast: (t: string) => void }) {
         type="submit"
         disabled={pending || label.trim().length < 2}
         aria-label="Ajouter la catégorie"
-        className="grid h-[50px] w-[50px] shrink-0 place-items-center rounded-full bg-wine text-white disabled:opacity-50"
+        className="grid h-[50px] w-[50px] shrink-0 place-items-center rounded-full bg-studio-accent text-studio-on-accent disabled:opacity-50"
       >
         {pending ? <Loader2 size={18} className="animate-spin" /> : <Plus size={20} />}
       </button>
@@ -423,10 +423,10 @@ function Switch({ on, label, disabled, onChange }: { on: boolean; label: string;
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? "bg-gold" : "bg-studio-highest"}`}
+      className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? "bg-studio-accent" : "bg-studio-highest"}`}
     >
       <motion.span
-        className="absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow"
+        className={`absolute left-1 top-1 h-6 w-6 rounded-full shadow ${on ? "bg-studio" : "bg-studio-text"}`}
         animate={{ x: on ? 24 : 0 }}
         transition={{ type: "spring", stiffness: 600, damping: 34 }}
       />
