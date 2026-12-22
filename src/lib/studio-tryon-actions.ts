@@ -8,7 +8,7 @@ import { rateLimit } from "./rate-limit";
 import { BODY_TYPES, type BodyType } from "./catalog";
 import { createAdminClient } from "./supabase/admin";
 import { supabaseUrl } from "./supabase/env";
-import { dressMannequin, TryOnError } from "./tryon";
+import { dressMannequin, TryOnError, tryOnEnabled } from "./tryon";
 
 export type TryOnPhoto = { id: string; url: string; bodyType: BodyType; validated: boolean };
 export type TryOnResult = { ok: true; photo: TryOnPhoto } | { ok: false; error: string };
@@ -56,6 +56,9 @@ export async function generateTryOns(productId: string, bodyTypes: string[]): Pr
   const { supabase: db, userId } = await requireSeller();
   const wanted = [...new Set(bodyTypes)].filter(isBodyType);
   if (!UUID_RE.test(productId) || !wanted.length) return {};
+  if (!tryOnEnabled()) {
+    return Object.fromEntries(wanted.map((b) => [b, { ok: false, error: "L'essayage IA n'est pas encore activé." }]));
+  }
 
   const { data: photos } = await db
     .from("product_images")

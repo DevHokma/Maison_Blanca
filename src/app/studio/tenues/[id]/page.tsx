@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getStudioProduct } from "@/lib/studio-products-server";
 import { listStudioCategories } from "@/lib/studio-settings-server";
 import { ProductForm } from "../ProductForm";
+import { tryOnEnabled } from "@/lib/tryon";
 
 export const metadata: Metadata = { title: "Modifier la tenue" };
 
@@ -21,5 +22,5 @@ export default function EditProductPage({ params }: PageProps<"/studio/tenues/[i
 async function Edit({ id }: { id: string }) {
   const [product, categories] = await Promise.all([getStudioProduct(id), listStudioCategories()]);
   if (!product) notFound();
-  return <ProductForm product={product} categories={categories} />;
+  return <ProductForm product={product} categories={categories} tryOn={tryOnEnabled()} />;
 }

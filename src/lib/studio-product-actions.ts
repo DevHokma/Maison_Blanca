@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh, revalidatePath, updateTag } from "next/cache";
 import { CATALOG_TAG } from "./catalog-server";
 import { pickLive, requireSeller } from "./studio-server";
+import { nextLiveCode } from "./studio-products-server";
 import { PRINT_PALETTE, SIZES, type Print } from "./catalog";
 import { ensureCategory, slugify } from "./studio-settings-server";
 import { supabaseUrl } from "./supabase/env";
@@ -96,9 +97,11 @@ export async function saveProduct(formData: FormData): Promise<SaveResult> {
   const print = str("print") as Print;
   if (!PRINTS.includes(print)) return { ok: false, error: "Choisis un motif.", field: "print" };
 
-  const liveCode = str("live_code").toUpperCase().replace(/\s+/g, "");
+  // Nouvelle tenue sans code choisi à la main : prochain code libre, calculé à l'enregistrement.
+  const autoCode = !id && formData.get("live_code_auto") === "1";
+  let liveCode = autoCode ? await nextLiveCode(db) : str("live_code").toUpperCase().replace(/\s+/g, "");
   if (liveCode && !/^[A-Z0-9]{1,8}$/.test(liveCode)) {
-    return { ok: false, error: "Code live : lettres et chiffres seulement (ex. R16).", field: "live_code" };
+    return { ok: false, error: "Code live : lettres et chiffres seulement (ex. R20).", field: "live_code" };
   }
 
   const fabric = str("fabric").slice(0, 80);
@@ -159,19 +162,22 @@ export async function saveProduct(formData: FormData): Promise<SaveResult> {
     // Couleurs de remplacement : seulement si le motif change (on garde celles choisies à la main).
     const palette = current.print !== print ? { palette: PRINT_PALETTE[print] } : {};
     const { error } = await db.from("products").update({ ...fields, ...palette }).eq("id", id);
-    if (error) return productError(error);
+    if (error) return productError(error, await nextLiveCode(db));
   } else {
     const base = slugify(name) || "tenue";
     let created: { id: string } | null = null;
+    let slug = base;
     for (let attempt = 0; attempt < 5 && !created; attempt++) {
-      const slug = attempt === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;
       const { data, error } = await db
         .from("products")
-        .insert({ ...fields, slug, palette: PRINT_PALETTE[print] })
+        .insert({ ...fields, live_code: liveCode || null, slug, palette: PRINT_PALETTE[print] })
         .select("id")
         .single();
       if (!error) created = data;
-      else if (!(error.code === "23505" && error.message.includes("slug"))) return productError(error);
+      else if (error.code === "23505" && error.message.includes("slug")) slug = `${base}-${Math.random().toString(36).slice(2, 6)}`;
+      // Code automatique pris entre-temps (deux tenues créées en même temps) : on prend le suivant.
+      else if (autoCode && error.code === "23505" && error.message.includes("live_code")) liveCode = await nextLiveCode(db);
+      else return productError(error, await nextLiveCode(db));
     }
     if (!created) return { ok: false, error: "Enregistrement impossible. Réessaie." };
     productId = created.id;
@@ -192,9 +198,9 @@ export async function saveProduct(formData: FormData): Promise<SaveResult> {
   redirect("/studio/tenues");
 }
 
-function productError(error: { code?: string; message: string }): SaveResult {
+function productError(error: { code?: string; message: string }, freeCode: string): SaveResult {
   if (error.code === "23505" && error.message.includes("live_code")) {
-    return { ok: false, error: "Ce code live est déjà pris par une autre tenue.", field: "live_code" };
+    return { ok: false, error: `Ce code live est déjà pris par une autre tenue. Prends ${freeCode} : il est libre.`, field: "live_code" };
   }
   return { ok: false, error: "Enregistrement impossible. Réessaie." };
 }

@@ -14,6 +14,14 @@ import type { BodyType } from "./catalog";
  */
 const MODEL = "google/gemini-nano-banana-3";
 
+/**
+ * Interrupteur : l'essayage n'apparaît dans le Studio qu'avec `TRYON_ENABLED=1`
+ * (une fois la passerelle IA activée et créditée dans Vercel, service payant).
+ */
+export function tryOnEnabled() {
+  return process.env.TRYON_ENABLED === "1";
+}
+
 /** Photos des mannequins (générées une fois, dans `public/mannequins/`). */
 export const MANNEQUIN_PATH: Record<BodyType, string> = {
   fine: "/mannequins/fine.webp",

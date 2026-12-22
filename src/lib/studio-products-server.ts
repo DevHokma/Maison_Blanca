@@ -110,3 +110,27 @@ export async function getStudioProduct(id: string) {
   if (res.error) throw new Error(`Tenue illisible : ${res.error.message}`);
   return res.data ? toStudioProduct(res.data, live.ids) : null;
 }
+
+/**
+ * Prochain code live libre : R + (plus grand numéro déjà utilisé + 1), sur 2 chiffres au moins.
+ * On compte aussi les codes des commandes passées : un code d'une tenue supprimée n'est pas
+ * redonné, pour ne pas mélanger avec un vieux commentaire TikTok ou une ancienne commande.
+ */
+export async function nextLiveCode(db: Awaited<ReturnType<typeof requireSeller>>["supabase"]) {
+  const [products, lines] = await Promise.all([
+    db.from("products").select("live_code").like("live_code", "R%"),
+    db.from("order_lines").select("live_code").like("live_code", "R%"),
+  ]);
+  let max = 0;
+  for (const row of [...(products.data ?? []), ...(lines.data ?? [])]) {
+    const m = /^R(\d{1,6})$/.exec(row.live_code ?? "");
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `R${String(max + 1).padStart(2, "0")}`;
+}
+
+/** Code proposé dans le formulaire d'une nouvelle tenue. */
+export async function suggestLiveCode() {
+  const { supabase } = await requireSeller();
+  return nextLiveCode(supabase);
+}
