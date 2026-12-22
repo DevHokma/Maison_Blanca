@@ -8,7 +8,7 @@
 | Animations | `motion/react`, `<ViewTransition>` (React) |
 | État client | Zustand persisté (`src/store/shop.ts`) : panier, favoris, commandes, coordonnées |
 | Données (à venir) | Supabase : Postgres, Storage (images), Auth **vendeuse uniquement** |
-| IA d'essayage (à venir) | À choisir après banc d'essai : Google Vertex AI Virtual Try-On, Gemini Image, FASHN API |
+| IA d'essayage | Gemini « Nano Banana 3 » (`google/gemini-nano-banana-3`) par la passerelle IA de Vercel, kit `ai` 7 (`src/lib/tryon.ts`) |
 | Hébergement | Vercel |
 
 ## Arborescence actuelle
@@ -51,7 +51,14 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 SUPABASE_SECRET_KEY=sb_secret_...        # serveur uniquement, jamais NEXT_PUBLIC_
 NEXT_PUBLIC_WHATSAPP_NUMBER=2250779676870
 NEXT_PUBLIC_SITE_URL=http://localhost:3000   # pour construire le lien de suivi
+AI_GATEWAY_API_KEY=...   # essayage IA en local ; sur Vercel, le jeton OIDC suffit
 ```
+
+## Essayage IA
+- 4 mannequins photoréalistes (une par morphologie) générés une fois sur Higgsfield (Soul 2.0), dans `public/mannequins/<morphologie>.webp` : fine (Awa), moyenne (Fatou), ronde (Mariam), grande taille (Adjoua). Même pose, même fond, tenue de base beige ajustée.
+- Studio, fiche tenue : « Habiller les 4 mannequins » → `generateTryOns()` (`src/lib/studio-tryon-actions.ts`) envoie la photo du mannequin et jusqu'à 3 photos de la tenue au modèle, en parallèle dans une seule action (Next exécute les actions une par une côté client).
+- Résultat en WebP 1080 × 1440 dans Storage (`products/essayage/`), ligne `product_images` avec `body_type` et `status = generated` : c'est une **proposition**. « Garder » la passe en `validated` (elle remplace l'ancienne) ; la boutique n'affiche que les photos `validated`.
+- Garde-fou de dépense : 60 photos par vendeuse et par jour (`rate_limit_hit`). Coût ≈ 0,034 $ l'image (≈ 80 FCFA pour les 4 mannequins).
 
 ## Flux de commande (version rapide)
 1. Panier → validation du formulaire.

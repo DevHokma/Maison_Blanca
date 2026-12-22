@@ -1,6 +1,7 @@
 import "server-only";
 import { pickLive, requireSeller } from "./studio-server";
-import { PRINT_PALETTE, SIZES, type Category, type Print, type Size } from "./catalog";
+import { PRINT_PALETTE, SIZES, type BodyType, type Category, type Print, type Size } from "./catalog";
+import type { TryOnPhoto } from "./studio-tryon-actions";
 
 /** Tenue telle que la voit le Studio (y compris les brouillons non publiés). */
 export type StudioProduct = {
@@ -21,8 +22,8 @@ export type StudioProduct = {
   stock: Record<Size, number>;
   /** Photos d'origine (prises par la vendeuse), dans l'ordre : la 1re est la principale. */
   photos: { id: string; url: string }[];
-  /** Nombre de photos IA déjà rattachées (phase 4). */
-  aiPhotos: number;
+  /** Photos IA sur les mannequins : gardées (affichées en boutique) ou proposées. */
+  tryOns: TryOnPhoto[];
   palette: [string, string, string];
 };
 
@@ -42,11 +43,11 @@ type Row = {
   published: boolean;
   palette: string[];
   product_stock: { size: Size; quantity: number }[];
-  product_images: { id: string; url: string; body_type: string | null; position: number }[];
+  product_images: { id: string; url: string; body_type: string | null; position: number; status: string }[];
 };
 
 const SELECT =
-  "id, slug, name, price, category, print, live_code, fabric, description, tiktok_url, unique_piece, is_new, published, palette, product_stock(size, quantity), product_images(id, url, body_type, position)";
+  "id, slug, name, price, category, print, live_code, fabric, description, tiktok_url, unique_piece, is_new, published, palette, product_stock(size, quantity), product_images(id, url, body_type, position, status)";
 
 function toStudioProduct(r: Row, liveIds: Set<string>): StudioProduct {
   const stock = Object.fromEntries(SIZES.map((s) => [s, 0])) as Record<Size, number>;
@@ -70,7 +71,9 @@ function toStudioProduct(r: Row, liveIds: Set<string>): StudioProduct {
     inLive: liveIds.has(r.id),
     stock,
     photos: images.filter((i) => !i.body_type).map((i) => ({ id: i.id, url: i.url })),
-    aiPhotos: images.filter((i) => i.body_type).length,
+    tryOns: images
+      .filter((i) => i.body_type)
+      .map((i) => ({ id: i.id, url: i.url, bodyType: i.body_type as BodyType, validated: i.status === "validated" })),
     palette: r.palette.length >= 3 ? (r.palette.slice(0, 3) as [string, string, string]) : PRINT_PALETTE[print],
   };
 }

@@ -8,6 +8,7 @@ import { PRINTS, SIZES, type Category, type CategoryInfo, type Print, type Size 
 import { deleteProduct, saveProduct } from "@/lib/studio-product-actions";
 import { uploadProductPhoto } from "@/lib/upload-photo";
 import type { StudioProduct } from "@/lib/studio-products-server";
+import { TryOnPanel } from "./TryOnPanel";
 
 /** Choix « Autre » : la vendeuse tape le nom d'une nouvelle catégorie. */
 const NEW_CATEGORY = "__nouvelle__";
@@ -180,6 +181,16 @@ export function ProductForm({ product, categories }: { product?: StudioProduct; 
             <p className="text-xs text-studio-muted">Sans photo, la boutique affiche un dessin aux couleurs du motif.</p>
           )}
         </section>
+
+        {/* ---------- Essayage IA (tenue déjà enregistrée) ---------- */}
+        {product && (
+          <TryOnPanel
+            productId={product.id}
+            photos={product.tryOns}
+            hasSavedPhotos={product.photos.length > 0}
+            photosChanged={photos.length !== product.photos.length || photos.some((p, i) => p.id !== product.photos[i]?.id)}
+          />
+        )}
 
         {/* ---------- Infos ---------- */}
         <section aria-label="Infos de la tenue" className="flex flex-col gap-4">
