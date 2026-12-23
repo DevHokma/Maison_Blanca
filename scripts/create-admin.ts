@@ -7,11 +7,19 @@
  *
  * Le PIN (6 chiffres) est demandé deux fois au clavier, sans s'afficher.
  */
+import { createHmac } from "node:crypto";
 import { createInterface } from "node:readline";
 import { createClient } from "@supabase/supabase-js";
 import { PIN_RE, isWeakPin, normalizeStudioPhone, studioLoginEmail } from "../src/lib/pin";
 
 process.loadEnvFile(".env.local");
+
+/** Même calcul que src/lib/pin-secret.ts (qui ne peut pas être importé hors de Next). */
+function authPassword(phone: string, pin: string) {
+  const pinSecret = process.env.STUDIO_PIN_SECRET;
+  if (!pinSecret) return pin;
+  return `p1_${createHmac("sha256", pinSecret).update(`${phone}:${pin}`).digest("base64url")}`;
+}
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secret = process.env.SUPABASE_SECRET_KEY;
@@ -70,11 +78,11 @@ async function main() {
   const email = studioLoginEmail(phone!);
   let userId = await findUserId(email);
   if (userId) {
-    const { error } = await supabase.auth.admin.updateUserById(userId, { password: pin, ban_duration: "none" });
+    const { error } = await supabase.auth.admin.updateUserById(userId, { password: authPassword(phone!, pin), ban_duration: "none" });
     if (error) throw error;
     console.log("Compte existant : code mis à jour.");
   } else {
-    const { data, error } = await supabase.auth.admin.createUser({ email, password: pin, email_confirm: true, user_metadata: { name } });
+    const { data, error } = await supabase.auth.admin.createUser({ email, password: authPassword(phone!, pin), email_confirm: true, user_metadata: { name } });
     if (error) throw error;
     userId = data.user.id;
     console.log("Compte créé.");
