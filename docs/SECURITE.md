@@ -22,8 +22,8 @@ Tests menés sur le site en ligne (maisonblanca.com) et sa base Supabase, avec l
 
 ## Problèmes trouvés
 
-1. **PIN devinable en contournant le site (corrigé).** Le mot de passe Supabase était le PIN lui-même, et l'identifiant se déduit du numéro (public). En appelant Supabase directement, on évitait le blocage après 5 essais du site. Correction : le mot de passe est maintenant dérivé du PIN avec un secret serveur (`STUDIO_PIN_SECRET`, `src/lib/pin-secret.ts`). Les anciens comptes passent au nouveau format à leur prochaine connexion.
-2. **Inscription libre ouverte dans Supabase (à couper dans le tableau de bord).** N'importe qui peut créer un compte Supabase avec la clé publique. Ce compte n'a accès à rien (tout passe par `is_seller()`), mais autant fermer la porte : Authentication > Sign In / Providers > décocher « Allow new users to sign up ». Les comptes du Studio sont créés par l'admin avec la clé secrète, ils continuent de marcher.
+1. **PIN devinable en contournant le site (corrigé).** Le mot de passe Supabase était le PIN lui-même, et l'identifiant se déduit du numéro (public). En appelant Supabase directement, on évitait le blocage après 5 essais du site. Correction : le mot de passe est maintenant dérivé du PIN avec un secret serveur (`STUDIO_PIN_SECRET`, `src/lib/pin-secret.ts`). Les anciens comptes passent au nouveau format à leur prochaine connexion (fait pour les deux comptes existants).
+2. **Inscription libre ouverte dans Supabase (corrigé).** N'importe qui pouvait créer un compte Supabase avec la clé publique. Ce compte n'avait accès à rien (tout passe par `is_seller()`), mais la porte est maintenant fermée : « Allow new users to sign up » est décoché (vérifié : `disable_signup = true` sur `/auth/v1/settings`). Les comptes du Studio sont créés par l'admin avec la clé secrète, ils continuent de marcher.
 
 ## Points de vigilance
 - La vendeuse connectée a tous les droits sur la boutique (une seule boutique) : un PIN solide et le blocage des comptes inutilisés suffisent.
